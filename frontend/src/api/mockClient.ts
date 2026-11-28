@@ -1,6 +1,6 @@
 import type { ApiClient } from './client';
 import { ApiError } from './httpClient';
-import type { GroupStats, Invoice, KaspaStatus, ModelPrice, Stats, Trace } from '@/types/models';
+import type { DocumentLookup, GroupStats, Invoice, InvoiceIntegrity, KaspaStatus, ModelPrice, Stats, Trace, TraceIntegrity } from '@/types/models';
 
 /** Données factices conformes au contrat (mêmes valeurs que src/common/mocks.ts côté back). */
 const delay = <T,>(v: T, signal?: AbortSignal): Promise<T> =>
@@ -60,6 +60,17 @@ const sha256 = async (text: string): Promise<string> =>
   [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map((b) => b.toString(16).padStart(2, '0')).join('');
 /** Transactions « on-chain » du mock : txHash → empreinte réellement calculée à l'envoi. */
 const onChain = new Map<string, string>();
+/** « m » on-chain : empreinte des métadonnées figée à l'envoi, comme le payload Kaspa. */
+const onChainMeta = new Map<string, string>();
+const metaOf = (t: Trace) => sha256(JSON.stringify({ collaborateur: t.collaborateur, equipe: t.equipe, client: t.client, dossier: t.dossier, modele: t.modele, cout: t.cout, timestamp: t.timestamp, ...(t.documents && { documents: t.documents }) }));
+const seeded = metaOf(trace).then((m) => { onChainMeta.set(trace.txHash, m); });
+const checkTrace = async (t: Trace): Promise<TraceIntegrity> => {
+  await seeded;
+  const recalculee = await metaOf(t);
+  const enChaine = onChainMeta.get(t.txHash) ?? null;
+  const integre = recalculee === enChaine;
+  return { txHash: t.txHash, integre, source: 'local', empreinteMetaRecalculee: recalculee, empreinteMetaOnChain: enChaine, explorerUrl: t.explorerUrl, ...(integre ? {} : { raison: "La trace stockée ne correspond plus à l'empreinte enregistrée à sa création : log modifié après coup" }) };
+};
 
 export const mockClient: ApiClient = {
   login: (email) => delay({ email }),
@@ -78,13 +89,40 @@ export const mockClient: ApiClient = {
     onChain.set(txHash, empreinte);
     const timestamp = new Date().toISOString();
     const explorerUrl = `https://explorer-tn10.kaspa.org/txs/${txHash}`;
-    record({ txHash, explorerUrl, empreinte, empreinteMeta: await sha256(`${i.collaborateur}${i.dossier}${timestamp}`), collaborateur: i.collaborateur, equipe: i.equipe, client: i.client, dossier: i.dossier, modele: i.modele, cout, coutEstimeAuto: i.coutEstime === undefined, feesKas: 0, statut: 'SIMULE', timestamp });
+    const t: Trace = { txHash, explorerUrl, empreinte, empreinteMeta: '', collaborateur: i.collaborateur, equipe: i.equipe, client: i.client, dossier: i.dossier, modele: i.modele, cout, coutEstimeAuto: i.coutEstime === undefined, feesKas: 0, statut: 'SIMULE', timestamp, ...(i.documents?.length && { documents: i.documents }) };
+    t.empreinteMeta = await metaOf(t);
+    onChainMeta.set(txHash, t.empreinteMeta);
+    record(t);
     return delay({ txHash, explorerUrl, empreinte, cout, statut: 'SIMULE', timestamp });
   },
   setBudget: (equipe, montant) => {
     // Remplacement immuable : les cartes mémoïsées du front voient le changement.
     stats = { ...stats, equipes: stats.equipes.map((e) => (e.equipe === equipe ? { ...e, budget: montant, reste: Math.max(0, montant - e.consomme) } : e)) };
     return delay(stats.equipes.map(({ appels: _appels, ...b }) => b));
+  },
+  verifyTrace: async (txHash) => {
+    const t = traces.find((x) => x.txHash === txHash);
+    if (!t) throw new ApiError(404, `Trace inconnue : ${txHash}`);
+    return delay(await checkTrace(t));
+  },
+  verifyInvoice: async (client) => {
+    const checks = await Promise.all(traces.filter((t) => t.client === client).map(checkTrace));
+    const lignes = checks.map(({ txHash, integre, raison }) => (integre ? { txHash, integre } : { txHash, integre, raison }));
+    const nbAlterees = lignes.filter((l) => !l.integre).length;
+    const r: InvoiceIntegrity = { client, integre: nbAlterees === 0, nbLignes: lignes.length, nbAlterees, lignes };
+    return delay(r);
+  },
+  tamper: async (txHash, cout) => {
+    const t = traces.find((x) => x.txHash === txHash);
+    if (!t) throw new ApiError(404, `Trace inconnue : ${txHash}`);
+    const altered = { ...t, cout };
+    traces = traces.map((x) => (x.txHash === txHash ? altered : x)); // la « blockchain » (onChainMeta) n'est pas touchée
+    return delay(altered);
+  },
+  getDocument: (sha256, s) => {
+    const mine = traces.filter((t) => t.documents?.some((d) => d.sha256 === sha256.toLowerCase()));
+    const r: DocumentLookup = { sha256: sha256.toLowerCase(), trouve: mine.length > 0, traces: mine.map(({ txHash, explorerUrl, timestamp, collaborateur, client, dossier, modele, statut }) => ({ txHash, explorerUrl, timestamp, collaborateur, client, dossier, modele, statut })) };
+    return delay(r, s);
   },
   verify: async (txHash, prompt) => {
     const empreinte = await sha256(prompt);

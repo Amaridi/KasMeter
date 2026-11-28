@@ -2,7 +2,6 @@
   --blue: #2952e3;
   --blue-dark: #1c3bb0;
   --blue-light: #e8eeff;
-  --blue-mid: #4a6ff0;
   --navy: #0b1b3f;
   --bg: #f5f7fb;
   --white: #ffffff;
@@ -39,3 +38,7 @@ button { cursor: pointer; }
   .print-area .no-print { display: none; }
   .print-only { display: inline; }
 }
+
+/* Champ fichier aligné sur les boutons de l'app (navigateurs sans ::file-selector-button : rendu natif). */
+input[type='file'] { font-family: inherit; color: inherit; }
+input[type='file']::file-selector-button { font: inherit; font-weight: 600; font-size: 14px; height: 44px; padding: 0 18px; margin-right: 12px; border: 0; border-radius: var(--r-pill); background: var(--blue-light); color: var(--blue-dark); cursor: pointer; }

@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState, type FormEvent } from 'react';
+import { memo, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/Button/Button';
 import { Card } from '@/components/ui/Card/Card';
@@ -15,11 +15,13 @@ import { useTick } from '@/hooks/useTick';
 import { useSession } from '@/app/session';
 import { api } from '@/api';
 import { rememberLastTrace } from '@/utils/lastTrace';
+import { hashFile } from '@/utils/hashFile';
 import { formatCost, formatDate, formatEur, formatKas, shortHash } from '@/utils/format';
-import type { AiCallInput, AiCallResult, TeamStats, Trace } from '@/types/models';
+import type { AiCallInput, AiCallResult, DocumentRef, TeamStats, Trace } from '@/types/models';
 import s from './AccueilPage.module.css';
 
 const HOT = 80;
+const MAX_DOCS = 5;
 
 function BudgetEditor({ t, onSaved }: { t: TeamStats; onSaved: () => void }) {
   const [open, setOpen] = useState(false);
@@ -84,17 +86,27 @@ function TraceForm({ models, initialModel, onDone }: { models: string[]; initial
   // Arrivée depuis « Modèles & prix » : amène le formulaire pré-rempli dans la vue.
   useEffect(() => { if (initialModel) ref.current?.scrollIntoView({ block: 'center' }); }, [initialModel]);
   const [cout, setCout] = useState('');
+  const [docs, setDocs] = useState<DocumentRef[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [last, setLast] = useState<(AiCallResult & { estime: boolean }) | null>(null);
   const set = (k: keyof AiCallInput) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
+  const addFiles = async (e: ChangeEvent<HTMLInputElement>) => {
+    const files = [...(e.target.files ?? [])];
+    e.target.value = '';
+    try {
+      const hashed = await Promise.all(files.map(hashFile));
+      setDocs((d) => [...d, ...hashed].slice(0, MAX_DOCS));
+    } catch (err) { setError(err instanceof Error ? err.message : String(err)); }
+  };
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setBusy(true); setError(null);
     try {
-      const r = await api.traceCall({ ...form, ...(cout === '' ? {} : { coutEstime: Number(cout) }) });
-      setLast({ ...r, estime: cout === '' }); onDone(r, form.prompt);
+      const r = await api.traceCall({ ...form, ...(cout === '' ? {} : { coutEstime: Number(cout) }), ...(docs.length ? { documents: docs } : {}) });
+      setLast({ ...r, estime: cout === '' }); onDone(r, form.prompt); setDocs([]);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally { setBusy(false); }
@@ -115,6 +127,17 @@ function TraceForm({ models, initialModel, onDone }: { models: string[]; initial
         <Input label="Coût (€)" hint="Vide = estimé via les prix du modèle" type="number" step="any" min="0" value={cout} onChange={(e) => setCout(e.target.value)} />
       </div>
       <Textarea label="Prompt" hint="Seule son empreinte SHA-256 part sur la blockchain" required value={form.prompt} onChange={set('prompt')} />
+      <div className={s.docs}>
+        <label className={s.docsLabel}>Pièces jointes <span className={s.muted}>(au plus {MAX_DOCS} ; le fichier reste sur votre poste, seule son empreinte SHA-256 est envoyée)</span>
+          <input type="file" multiple disabled={docs.length >= MAX_DOCS} onChange={addFiles} />
+        </label>
+        {docs.length > 0 && (
+          <ul className={s.docList}>{docs.map((d) => (
+            <li key={d.sha256}>{d.nom} · <code>{shortHash(d.sha256)}</code>{' '}
+              <button type="button" className={s.rm} onClick={() => setDocs((l) => l.filter((x) => x !== d))} aria-label={`Retirer ${d.nom}`}>Retirer</button></li>
+          ))}</ul>
+        )}
+      </div>
       <div className={s.formFoot}>
         <Button type="submit" disabled={busy}>{busy ? 'Envoi de la transaction…' : 'Tracer sur Kaspa'}</Button>
         {last && !error && (
@@ -143,7 +166,7 @@ export default function AccueilPage() {
 
   return (
     <>
-      <PageHeader title={`Bonjour ${session?.email.split('@')[0] ?? ''}`} subtitle="Chaque appel IA a un reçu vérifiable, gravé sur Kaspa" />
+      <PageHeader title={`Bonjour ${session?.email.split('@')[0] ?? ''}`} subtitle="Chaque appel IA a un reçu vérifiable sur Kaspa (en mode LIVE ; la simulation est signalée)" />
       <section className={s.hero}>
         <div className={s.heroMain}>
           <span className={s.heroLabel}>Coût IA tracé</span>

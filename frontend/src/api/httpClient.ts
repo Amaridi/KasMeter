@@ -29,5 +29,9 @@ export const httpClient: ApiClient = {
   getInvoice: (client, s) => get(`/invoice/${encodeURIComponent(client)}`, s),
   traceCall: (input) => post('/ai-call', input),
   setBudget: (equipe, montant) => put(`/budget/${encodeURIComponent(equipe)}`, { montant }),
+  verifyTrace: (txHash) => get(`/verify/trace/${encodeURIComponent(txHash)}`),
+  verifyInvoice: (client) => get(`/verify/invoice/${encodeURIComponent(client)}`),
+  tamper: (txHash, cout) => post(`/demo/tamper/${encodeURIComponent(txHash)}`, { cout }),
+  getDocument: (sha256, s) => get(`/documents/${encodeURIComponent(sha256)}`, s),
   verify: (txHash, prompt) => post('/verify', { txHash, prompt }),
 };

@@ -5,4 +5,3 @@
 .primary:hover:not(:disabled) { background: var(--blue-dark); }
 .soft { background: var(--blue-light); color: var(--blue-dark); }
 .outline { background: #fff; border: 1px solid var(--border); font-weight: 500; }
-.dark { background: var(--navy); color: #fff; font-weight: 500; }

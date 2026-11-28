@@ -1,4 +1,5 @@
-import { useDeferredValue, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useDeferredValue, useMemo, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button/Button';
 import { Card } from '@/components/ui/Card/Card';
 import { DataTable, type Column } from '@/components/ui/DataTable/DataTable';
@@ -9,12 +10,15 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { TxLink } from '@/components/kaspa/TxLink';
 import { CostCell } from '@/components/kaspa/CostCell';
 import { ProofScope } from '@/components/kaspa/ProofScope';
+import { TraceActions } from '@/components/kaspa/TraceActions';
+import { InvoiceCheck } from '@/components/kaspa/InvoiceCheck';
+import { DocumentCheck } from '@/components/kaspa/DocumentCheck';
 import { useAsync } from '@/hooks/useAsync';
 import { useTick } from '@/hooks/useTick';
 import { api } from '@/api';
 import { formatCost, formatDate, formatInt, formatKas } from '@/utils/format';
 import { readLastTrace } from '@/utils/lastTrace';
-import type { GroupStats, InvoiceLine, Stats, Trace, VerifyResult } from '@/types/models';
+import type { GroupStats, InvoiceIntegrity, InvoiceLine, Stats, Trace, VerifyResult } from '@/types/models';
 import s from './SuiviPage.module.css';
 
 type View = 'equipe' | 'client' | 'collaborateur' | 'modele';
@@ -33,7 +37,7 @@ const GROUP_COLUMNS: readonly Column<GroupStats>[] = [
   { key: 'cout', header: 'Coût', align: 'right', render: (g) => formatCost(g.cout) },
 ];
 
-const TRACE_COLUMNS: readonly Column<Trace>[] = [
+const traceColumns = (onTampered: () => void): readonly Column<Trace>[] => [
   { key: 'date', header: 'Date', nowrap: true, render: (t) => <span className={s.muted}>{formatDate(t.timestamp)}</span> },
   { key: 'who', header: 'Équipe / client', render: (t) => <div className={s.stack}><strong>{t.equipe}</strong><span className={s.muted}>{t.client}</span></div> },
   { key: 'user', header: 'Agent / collaborateur', render: (t) => t.collaborateur },
@@ -41,6 +45,7 @@ const TRACE_COLUMNS: readonly Column<Trace>[] = [
   { key: 'model', header: 'Modèle', render: (t) => t.modele },
   { key: 'eur', header: 'Coût', align: 'right', render: (t) => <strong><CostCell cout={t.cout} estime={t.coutEstimeAuto} /></strong> },
   { key: 'tx', header: 'Reçu Kaspa', render: (t) => <TxLink txHash={t.txHash} explorerUrl={t.explorerUrl} statut={t.statut} /> },
+  { key: 'integrity', header: 'Intégrité', render: (t) => <TraceActions txHash={t.txHash} onTampered={onTampered} /> },
 ];
 const INVOICE_COLUMNS: readonly Column<InvoiceLine>[] = [
   { key: 'date', header: 'Date', nowrap: true, render: (l) => formatDate(l.timestamp) },
@@ -53,10 +58,11 @@ const INVOICE_COLUMNS: readonly Column<InvoiceLine>[] = [
 const traceKey = (t: { txHash: string; timestamp: string }) => t.txHash + t.timestamp;
 const groupKey = (g: GroupStats) => g.nom;
 
-function InvoiceCard({ clients }: { clients: string[] }) {
+function InvoiceCard({ clients, tick, tampers }: { clients: string[]; tick: number; tampers: number }) {
   const [client, setClient] = useState('');
+  const [check, setCheck] = useState<InvoiceIntegrity | null>(null);
   const current = client || clients[0] || '';
-  const inv = useAsync((signal) => (current ? api.getInvoice(current, signal) : Promise.resolve(null)), [current]);
+  const inv = useAsync((signal) => (current ? api.getInvoice(current, signal) : Promise.resolve(null)), [current, tick]);
   return (
     <Card flush className="print-area">
       <div className={s.head}>
@@ -65,6 +71,7 @@ function InvoiceCard({ clients }: { clients: string[] }) {
           <div className={`${s.invoiceTools} no-print`}>
             <div className={s.pick}><Select label="Client" hideLabel options={clients} value={current} onChange={(e) => setClient(e.target.value)} /></div>
             <Button variant="outline" disabled={!inv.data} onClick={() => window.print()}>Imprimer la facture</Button>
+            {current && <Link to={`/client/${encodeURIComponent(current)}`} className={s.linkBtn}>Écran client</Link>}
           </div>
         )}
       </div>
@@ -72,16 +79,18 @@ function InvoiceCard({ clients }: { clients: string[] }) {
         : !inv.data ? <PageLoader />
         : <>
             <DataTable columns={INVOICE_COLUMNS} rows={inv.data.lignes} rowKey={traceKey} minWidth={720} />
-            <p className={s.total}><strong>Total : {formatCost(inv.data.totalEur)}</strong> · {inv.data.nbAppels} appel(s) · émise le {formatDate(inv.data.emiseLe)} · frais réseau Kaspa {formatKas(inv.data.fraisReseauKas)}</p>
+            <div className={s.invoiceCheck}><InvoiceCheck client={current} refresh={tampers} onResult={setCheck} /></div>
+            <p className={s.total}><strong>Total : {formatCost(inv.data.totalEur)}</strong> · {inv.data.nbAppels} appel(s) · émise le {formatDate(inv.data.emiseLe)} · frais réseau Kaspa {formatKas(inv.data.fraisReseauKas)}{check?.integre === false && ' · attention : la vérification a détecté des lignes altérées, ce total ne correspond plus aux reçus.'}</p>
           </>}
     </Card>
   );
 }
 
-function AuditCard({ dossiers }: { dossiers: string[] }) {
+function AuditCard({ dossiers, tick, onTampered }: { dossiers: string[]; tick: number; onTampered: () => void }) {
+  const columns = useMemo(() => traceColumns(onTampered), [onTampered]);
   const [dossier, setDossier] = useState('');
   const current = dossier || dossiers[0] || '';
-  const audit = useAsync((signal) => (current ? api.getAudit(current, signal) : Promise.resolve(null)), [current]);
+  const audit = useAsync((signal) => (current ? api.getAudit(current, signal) : Promise.resolve(null)), [current, tick]);
   const total = audit.data?.reduce((sum, t) => sum + t.cout, 0) ?? 0;
   return (
     <Card flush>
@@ -93,7 +102,7 @@ function AuditCard({ dossiers }: { dossiers: string[] }) {
         : audit.error ? <ErrorNotice message={audit.error.message} />
         : !audit.data ? <PageLoader />
         : <>
-            <DataTable columns={TRACE_COLUMNS} rows={audit.data} rowKey={traceKey} />
+            <DataTable columns={columns} rows={audit.data} rowKey={traceKey} minWidth={1100} />
             <p className={s.total}><strong>{audit.data.length} appel(s) · {formatCost(total)}</strong> sur le dossier {current}.</p>
           </>}
     </Card>
@@ -137,7 +146,11 @@ function VerifyCard() {
 }
 
 export default function SuiviPage() {
-  const [tick] = useTick();
+  const [tick, reload] = useTick();
+  // Un log modifié invalide les vérifications d'intégrité affichées : on les efface (le tick auto, lui, ne le fait pas).
+  const [tampers, setTampers] = useState(0);
+  const onTampered = useCallback(() => { setTampers((n) => n + 1); reload(); }, [reload]);
+  const columns = useMemo(() => traceColumns(onTampered), [onTampered]);
   const stats = useAsync((signal) => api.getStats(signal), [tick]);
   const traces = useAsync((signal) => api.getTraces(signal), [tick]);
   const [view, setView] = useState<View>('equipe');
@@ -166,11 +179,12 @@ export default function SuiviPage() {
           <h2>Traçabilité des appels</h2>
           <div className={s.search}><Input label="Rechercher" hideLabel pill placeholder="Équipe, client, dossier, txHash…" value={query} onChange={(e) => setQuery(e.target.value)} /></div>
         </div>
-        {rows.length ? <DataTable columns={TRACE_COLUMNS} rows={rows} rowKey={traceKey} /> : <p className={s.empty}>Aucun appel.</p>}
+        {rows.length ? <DataTable columns={columns} rows={rows} rowKey={traceKey} minWidth={1100} /> : <p className={s.empty}>Aucun appel.</p>}
       </Card>
-      <InvoiceCard clients={clients} />
-      <AuditCard dossiers={dossiers} />
+      <InvoiceCard clients={clients} tick={tick} tampers={tampers} />
+      <AuditCard dossiers={dossiers} tick={tick} onTampered={onTampered} />
       <VerifyCard />
+      <DocumentCheck />
       <ProofScope />
     </>
   );

@@ -9,7 +9,7 @@ Si ce n'est pas déjà fait dans la conversation, lire `../CLAUDE.md` (workflow 
 - `src/types/models.ts` : types du contrat d'API, **miroir exact** de la section 3 de `docs/plan.md`. Ne pas y ajouter de champ que le back ne renvoie pas.
 - `src/api/client.ts` : interface `ApiClient`, seule porte d'entrée des pages. `httpClient.ts` (réel) et `mockClient.ts` (factice) l'implémentent ; `index.ts` choisit (`VITE_MOCK=1` → mock).
 - Les pages appellent uniquement `api.*` via `useAsync` ; jamais `fetch` directement.
-- `vite.config.ts` relaie les routes du back (`/stats`, `/traces`, `/ai-call`, `/verify`, `/models`, `/invoice`, `/audit`, `/kaspa`, `/budget`) vers `:3000`. Une nouvelle route back = l'ajouter à `API_ROUTES`.
+- `vite.config.ts` relaie les routes du back (`/stats`, `/traces`, `/ai-call`, `/verify`, `/models`, `/invoice`, `/audit`, `/kaspa`, `/budget`, `/documents`, `/demo`) vers `:3000`. Une nouvelle route back = l'ajouter à `API_ROUTES`.
 - Attention : la route front `/modeles` (page prix) ne doit pas entrer en collision avec une route back. Ne pas créer de route front qui commence par un préfixe de `API_ROUTES`.
 - `src/components/ui/` : composants génériques. `src/components/kaspa/` : `TxLink` (toute preuve s'affiche avec), `NetworkBadge`.
 - `src/utils/format.ts` : formats € (`formatCost` = 4 décimales sous 1 €), KAS, dates, hash raccourci.

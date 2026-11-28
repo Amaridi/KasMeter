@@ -36,6 +36,3 @@ export function Textarea({ label, hint, hideLabel, id, className, ...rest }: Tex
   return <Wrap id={i} label={label} hint={hint} hideLabel={hideLabel}><textarea id={i} className={`${s.input} ${s.area} ${className ?? ''}`} {...rest} /></Wrap>;
 }
 
-export function Checkbox({ label, ...rest }: { label: string } & InputHTMLAttributes<HTMLInputElement>) {
-  return <label className={s.check}><input type="checkbox" {...rest} />{label}</label>;
-}
