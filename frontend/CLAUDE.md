@@ -16,7 +16,7 @@ Si ce n'est pas déjà fait dans la conversation, lire `../CLAUDE.md` (workflow 
 
 ## Règles
 
-- Vocabulaire (docs/cadrage.md) : `dossier` = projet / mission, `collaborateur` = agent ou personne, `équipe` = service ; une trace = un **reçu** Kaspa. Les coûts calculés par le back (`coutEstimeAuto`) s'affichent avec le badge « estimé » (`CostCell`) : jamais « coût exact ». Ne pas présenter la roadmap du cadrage (passerelle, documents, dashboard client) comme existante.
+- Vocabulaire (docs/cadrage.md) : `dossier` = projet / mission, `collaborateur` = agent ou personne, `équipe` = service ; une trace = un **reçu** Kaspa. Les coûts calculés par le back (`coutEstimeAuto`) s'affichent avec le badge « estimé » (`CostCell`) : jamais « coût exact ». Ne pas présenter la roadmap du cadrage (passerelle `base_url`, tokens réels, sources, Merkle) comme existante ; les documents, l'intégrité et l'écran client font partie de F7 (contrat v2, section 3 du plan).
 - Chaque donnée affichée vient de l'API. Pas de valeur inventée en dur (benchmarks, latences, pourcentages d'économie, tendances…).
 - Toute trace affiche sa preuve avec `<TxLink>` ; le statut `SIMULE` reste visible.
 - Afficher les erreurs du back telles quelles (`ApiError.message`) : budget dépassé (403), validation (400), Kaspa refusé (503).

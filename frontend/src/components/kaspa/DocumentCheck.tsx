@@ -24,7 +24,7 @@ export function DocumentCheck({ client }: { client?: string }) {
       const doc = await hashFile(file);
       setResult(await api.getDocument(doc.sha256));
     } catch (err) {
-      setError(err instanceof ApiError && err.status === 404 ? 'Registre de documents indisponible (404) : le back ne propose pas encore cette recherche.' : err instanceof Error ? err.message : String(err));
+      setError(err instanceof ApiError && err.status === 404 ? 'Recherche de document indisponible (404).' : err instanceof Error ? err.message : String(err));
     } finally { setBusy(false); if (input.current) input.current.value = ''; }
   };
   const traces = (result?.traces ?? []).filter((t) => !client || t.client === client);
@@ -32,7 +32,7 @@ export function DocumentCheck({ client }: { client?: string }) {
   return (
     <Card className={s.card}>
       <h2>Ce document a-t-il été envoyé à une IA ?</h2>
-      <p className={s.muted}>Choisissez un fichier : son empreinte SHA-256 est calculée dans votre navigateur (le fichier n'est pas envoyé) puis comparée au registre Kaspa.</p>
+      <p className={s.muted}>Choisissez un fichier : son empreinte SHA-256 est calculée dans votre navigateur (le fichier n'est pas envoyé) puis comparée aux reçus enregistrés (en mode LIVE, elle figure aussi dans le reçu on-chain).</p>
       <label className={s.pick}>
         <span className="sr-only">Fichier à vérifier</span>
         <input ref={input} type="file" onChange={onFile} disabled={busy} />

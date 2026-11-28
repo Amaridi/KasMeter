@@ -169,7 +169,7 @@ export default function SuiviPage() {
 
   return (
     <>
-      <PageHeader title="Suivi & factures" subtitle="Historique des appels tracés par équipe et par client" />
+      <PageHeader title="Suivi & factures" subtitle="Coût par projet, agent et modèle ; en mode LIVE, chaque ligne renvoie à son reçu Kaspa" />
       <Card flush>
         <div className={s.head}><h2>Consommation</h2><SegmentedControl label="Regrouper par" tabs={TABS} value={view} onChange={setView} /></div>
         <DataTable columns={GROUP_COLUMNS} rows={groups(stats.data, view)} rowKey={groupKey} minWidth={420} />
