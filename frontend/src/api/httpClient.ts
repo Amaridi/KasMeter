@@ -15,6 +15,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 const get = <T,>(path: string, signal?: AbortSignal) => request<T>(path, { signal });
+const put = <T,>(path: string, data: unknown) => request<T>(path, { method: 'PUT', body: JSON.stringify(data) });
 const post = <T,>(path: string, data: unknown) => request<T>(path, { method: 'POST', body: JSON.stringify(data) });
 
 /** Appels relatifs : en dev, Vite les proxifie vers le back (vite.config.ts). */
@@ -27,5 +28,6 @@ export const httpClient: ApiClient = {
   getModels: (s) => get('/models', s),
   getInvoice: (client, s) => get(`/invoice/${encodeURIComponent(client)}`, s),
   traceCall: (input) => post('/ai-call', input),
+  setBudget: (equipe, montant) => put(`/budget/${encodeURIComponent(equipe)}`, { montant }),
   verify: (txHash, prompt) => post('/verify', { txHash, prompt }),
 };

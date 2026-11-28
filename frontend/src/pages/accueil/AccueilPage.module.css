@@ -29,3 +29,5 @@
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
 .tableHead { padding: 16px 16px 8px; }
 .empty { padding: 8px 16px 20px; color: var(--grey); font-size: 14px; }
+.budgetForm { display: flex; flex-direction: column; gap: 10px; }
+.budgetActions { display: flex; flex-wrap: wrap; gap: 8px; }
