@@ -17,7 +17,7 @@ let traces: Trace[] = [];
 const trace: Trace = {
   txHash: TX, explorerUrl: `https://explorer-tn10.kaspa.org/txs/${TX}`, empreinte: EMPREINTE, empreinteMeta: '9f01d1c6…',
   collaborateur: 'alice', equipe: 'juridique', client: 'Boulangerie Martin', dossier: 'DOS-2026-042',
-  modele: 'anthropic/claude-sonnet-5.5', cout: 0.0043, coutEstimeAuto: true, feesKas: 0.0002, statut: 'SIMULE', timestamp: '2026-11-28T14:02:11.000Z',
+  modele: 'anthropic/claude-sonnet-5.5', cout: 0.0043, coutEstimeAuto: true, feesKas: 0.0002, statut: 'SIMULE', timestamp: new Date(Date.now() - 3_600_000).toISOString(),
 };
 let stats: Stats = {
   kaspa: status, totalAppels: 12, totalCout: 3.42, txOnChain: 12, fraisReseauKas: 0.0024,
