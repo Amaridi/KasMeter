@@ -29,3 +29,13 @@ button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .num { font-variant-numeric: tabular-nums; }
+
+.print-only { display: none; }
+@media print {
+  /* Impression de la facture : seule la carte .print-area reste visible. */
+  body * { visibility: hidden; }
+  .print-area, .print-area * { visibility: visible; }
+  .print-area { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; border: 0; }
+  .print-area .no-print { display: none; }
+  .print-only { display: inline; }
+}

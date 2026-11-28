@@ -45,5 +45,10 @@ export const mockClient: ApiClient = {
   getModels: (s) => delay(models, s),
   getInvoice: (client, s) => delay(invoice(client), s),
   traceCall: (i) => delay({ txHash: TX, explorerUrl: trace.explorerUrl, empreinte: EMPREINTE, cout: i.coutEstime ?? 0.0043, statut: 'SIMULE', timestamp: new Date().toISOString() }),
+  setBudget: (equipe, montant) => {
+    const t = stats.equipes.find((e) => e.equipe === equipe);
+    if (t) { t.budget = montant; t.reste = Math.max(0, montant - t.consomme); }
+    return delay(stats.equipes.map(({ appels: _appels, ...b }) => b));
+  },
   verify: (txHash, prompt) => delay({ valide: prompt.length > 0, empreinte: EMPREINTE, empreinteOnChain: EMPREINTE, acceptee: true, explorerUrl: `https://explorer-tn10.kaspa.org/txs/${txHash}` }),
 };

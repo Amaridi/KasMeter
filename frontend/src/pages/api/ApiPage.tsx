@@ -1,4 +1,6 @@
 import { useDeferredValue, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/Button/Button';
 import { Card } from '@/components/ui/Card/Card';
 import { DataTable, type Column } from '@/components/ui/DataTable/DataTable';
 import { ErrorNotice, PageLoader } from '@/components/ui/Feedback/Feedback';
@@ -14,16 +16,19 @@ import type { ModelPrice } from '@/types/models';
 import s from './ApiPage.module.css';
 
 const ALL = 'Tous';
-const COLUMNS: readonly Column<ModelPrice>[] = [
+const columns = (onUse: (id: string) => void): readonly Column<ModelPrice>[] => [
   { key: 'model', header: 'Modèle', render: (m) => <div className={s.model}><strong>{m.name}</strong><span>{m.id}</span></div> },
   { key: 'ctx', header: 'Contexte', align: 'right', render: (m) => `${formatInt(Math.round(m.contextLength / 1000))} k` },
   { key: 'in', header: 'Entrée / M tokens', align: 'right', render: (m) => formatEur(m.inputPerMTok) },
   { key: 'out', header: 'Sortie / M tokens', align: 'right', render: (m) => formatEur(m.outputPerMTok) },
   { key: 'call', header: 'Appel type', align: 'right', render: (m) => <strong>{formatEur(m.coutAppelType, 4)}</strong> },
+  { key: 'use', header: 'Action', render: (m) => <Button variant="soft" onClick={() => onUse(m.id)} aria-label={`Utiliser ${m.name} dans le formulaire`}>Utiliser</Button> },
 ];
 const rowKey = (m: ModelPrice) => m.id;
 
 export default function ApiPage() {
+  const navigate = useNavigate();
+  const cols = useMemo(() => columns((id) => navigate('/', { state: { modele: id } })), [navigate]);
   const models = useAsync((signal) => api.getModels(signal));
   const traces = useAsync((signal) => api.getTraces(signal));
   const [provider, setProvider] = useState(ALL);
@@ -58,7 +63,7 @@ export default function ApiPage() {
             <Input label="Rechercher" hideLabel pill placeholder="claude, gpt, mistral…" value={query} onChange={(e) => setQuery(e.target.value)} />
           </div>
         </div>
-        {rows.length ? <DataTable columns={COLUMNS} rows={rows} rowKey={rowKey} /> : <p className={s.empty}>{models.data.length ? 'Aucun modèle ne correspond.' : 'Prix indisponibles (OpenRouter injoignable).'}</p>}
+        {rows.length ? <DataTable columns={cols} rows={rows} rowKey={rowKey} /> : <p className={s.empty}>{models.data.length ? 'Aucun modèle ne correspond.' : 'Prix indisponibles (OpenRouter injoignable).'}</p>}
         <p className={s.note}>Appel type = 1 000 tokens en entrée + 500 en sortie.</p>
       </Card>
       <Card>

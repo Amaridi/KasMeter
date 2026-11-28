@@ -10,7 +10,7 @@ import { TxLink } from '@/components/kaspa/TxLink';
 import { useAsync } from '@/hooks/useAsync';
 import { useTick } from '@/hooks/useTick';
 import { api } from '@/api';
-import { formatCost, formatDate, formatInt } from '@/utils/format';
+import { formatCost, formatDate, formatInt, formatKas } from '@/utils/format';
 import { readLastTrace } from '@/utils/lastTrace';
 import type { GroupStats, InvoiceLine, Stats, Trace, VerifyResult } from '@/types/models';
 import s from './SuiviPage.module.css';
@@ -56,16 +56,43 @@ function InvoiceCard({ clients }: { clients: string[] }) {
   const current = client || clients[0] || '';
   const inv = useAsync((signal) => (current ? api.getInvoice(current, signal) : Promise.resolve(null)), [current]);
   return (
-    <Card flush>
+    <Card flush className="print-area">
       <div className={s.head}>
-        <h2>Facture client</h2>
-        {clients.length > 0 && <div className={s.pick}><Select label="Client" hideLabel options={clients} value={current} onChange={(e) => setClient(e.target.value)} /></div>}
+        <h2>Facture client{inv.data && <span className="print-only"> · {inv.data.client}</span>}</h2>
+        {clients.length > 0 && (
+          <div className={`${s.invoiceTools} no-print`}>
+            <div className={s.pick}><Select label="Client" hideLabel options={clients} value={current} onChange={(e) => setClient(e.target.value)} /></div>
+            <Button variant="outline" disabled={!inv.data} onClick={() => window.print()}>Imprimer la facture</Button>
+          </div>
+        )}
       </div>
       {!current ? <p className={s.empty}>Aucun appel tracé pour l'instant.</p>
         : !inv.data ? <PageLoader />
         : <>
             <DataTable columns={INVOICE_COLUMNS} rows={inv.data.lignes} rowKey={traceKey} minWidth={720} />
-            <p className={s.total}><strong>Total : {formatCost(inv.data.totalEur)}</strong> · {inv.data.nbAppels} appel(s) · chaque ligne est prouvée par une transaction Kaspa.</p>
+            <p className={s.total}><strong>Total : {formatCost(inv.data.totalEur)}</strong> · {inv.data.nbAppels} appel(s) · émise le {formatDate(inv.data.emiseLe)} · frais réseau Kaspa {formatKas(inv.data.fraisReseauKas)} · chaque ligne est prouvée par une transaction Kaspa.</p>
+          </>}
+    </Card>
+  );
+}
+
+function AuditCard({ dossiers }: { dossiers: string[] }) {
+  const [dossier, setDossier] = useState('');
+  const current = dossier || dossiers[0] || '';
+  const audit = useAsync((signal) => (current ? api.getAudit(current, signal) : Promise.resolve(null)), [current]);
+  const total = audit.data?.reduce((sum, t) => sum + t.cout, 0) ?? 0;
+  return (
+    <Card flush>
+      <div className={s.head}>
+        <h2>Audit d'un dossier</h2>
+        {dossiers.length > 0 && <div className={s.pick}><Select label="Dossier" hideLabel options={dossiers} value={current} onChange={(e) => setDossier(e.target.value)} /></div>}
+      </div>
+      {!current ? <p className={s.empty}>Aucun appel tracé pour l'instant.</p>
+        : audit.error ? <ErrorNotice message={audit.error.message} />
+        : !audit.data ? <PageLoader />
+        : <>
+            <DataTable columns={TRACE_COLUMNS} rows={audit.data} rowKey={traceKey} />
+            <p className={s.total}><strong>{audit.data.length} appel(s) · {formatCost(total)}</strong> sur le dossier {current} : chaque ligne est un appel IA prouvé sur Kaspa.</p>
           </>}
     </Card>
   );
@@ -119,6 +146,7 @@ export default function SuiviPage() {
     () => (traces.data ?? []).filter((t) => !q || `${t.equipe} ${t.client} ${t.collaborateur} ${t.dossier} ${t.modele} ${t.txHash}`.toLowerCase().includes(q)),
     [traces.data, q],
   );
+  const dossiers = useMemo(() => [...new Set((traces.data ?? []).map((t) => t.dossier))], [traces.data]);
   const clients = useMemo(() => (stats.data?.parClient ?? []).map((c) => c.nom), [stats.data]);
 
   if (stats.error || traces.error) return <ErrorNotice message="Impossible de charger le suivi." />;
@@ -139,6 +167,7 @@ export default function SuiviPage() {
         {rows.length ? <DataTable columns={TRACE_COLUMNS} rows={rows} rowKey={traceKey} /> : <p className={s.empty}>Aucun appel.</p>}
       </Card>
       <InvoiceCard clients={clients} />
+      <AuditCard dossiers={dossiers} />
       <VerifyCard />
     </>
   );

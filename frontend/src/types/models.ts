@@ -22,6 +22,8 @@ export interface AiCallInput {
 export interface AiCallResult { txHash: string; explorerUrl: string; empreinte: string; cout: number; statut: TraceStatut; timestamp: string }
 
 export interface TeamStats { equipe: string; budget: number; consomme: number; reste: number; appels: number }
+/** Réponse de PUT /budget/:equipe : même forme que `Stats.equipes`, sans `appels`. */
+export type TeamBudget = Omit<TeamStats, 'appels'>;
 export interface GroupStats { nom: string; appels: number; cout: number }
 export interface Stats {
   kaspa: KaspaStatus; totalAppels: number; totalCout: number; txOnChain: number; fraisReseauKas: number;

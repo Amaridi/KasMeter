@@ -10,3 +10,4 @@
 .mono input, input.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
 .valid { padding: 12px 16px; border-radius: var(--r-field); background: #e3f5ea; color: #14652f; font-size: 14px; }
 .invalid { padding: 12px 16px; border-radius: var(--r-field); background: var(--alert-bg); color: var(--alert-text); font-size: 14px; }
+.invoiceTools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
