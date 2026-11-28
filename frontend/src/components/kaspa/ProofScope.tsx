@@ -12,10 +12,10 @@ export function ProofScope() {
           <ul>
             <li>En mode LIVE, un reçu horodaté par appel, écrit sur Kaspa : personne, pas même KasTrace, ne peut réécrire l'historique.</li>
             <li>Un log modifié après coup est détecté : la trace stockée ne correspond plus à son reçu.</li>
-            <li>Les documents joints sont identifiés par leur empreinte : le client vérifie si son fichier a été envoyé à une IA.</li>
+            <li>Le client peut retrouver les reçus qui référencent l’empreinte de son document.</li>
             <li>Seules des empreintes SHA-256 sont publiées : le prompt n'est jamais on-chain.</li>
             <li>Un tiers recalcule l'empreinte d'un prompt et la compare à la chaîne.</li>
-            <li>En mode LIVE, chaque ligne de facture renvoie à son reçu dans l'explorateur.</li>
+            <li>Les lignes enregistrées sur Kaspa renvoient à l’explorateur. Les traces simulées portent le badge « simulé ».</li>
           </ul>
         </div>
         <div>

@@ -8,7 +8,7 @@ import { formatDate, shortHash } from '@/utils/format';
 import type { DocumentLookup } from '@/types/models';
 import s from './DocumentCheck.module.css';
 
-/** « Ce document a-t-il été envoyé à une IA ? » : l'empreinte est calculée ici, le fichier ne quitte pas le poste. */
+/** « Retrouver les reçus associés à un document » : l'empreinte est calculée ici, le fichier ne quitte pas le poste. */
 export function DocumentCheck({ client }: { client?: string }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -31,8 +31,8 @@ export function DocumentCheck({ client }: { client?: string }) {
 
   return (
     <Card className={s.card}>
-      <h2>Ce document a-t-il été envoyé à une IA ?</h2>
-      <p className={s.muted}>Choisissez un fichier : son empreinte SHA-256 est calculée dans votre navigateur (le fichier n'est pas envoyé) puis comparée aux reçus enregistrés (en mode LIVE, elle figure aussi dans le reçu on-chain).</p>
+      <h2>Retrouver les reçus associés à un document</h2>
+      <p className={s.muted}>Choisissez un fichier : son empreinte SHA-256 est calculée dans votre navigateur (le fichier n'est pas envoyé) puis recherchée dans les reçus enregistrés par KasTrace.</p>
       <label className={s.pick}>
         <span className="sr-only">Fichier à vérifier</span>
         <input ref={input} type="file" onChange={onFile} disabled={busy} />
@@ -40,9 +40,9 @@ export function DocumentCheck({ client }: { client?: string }) {
       {busy && <p role="status" className={s.muted}>Calcul de l'empreinte et recherche…</p>}
       {error && <ErrorNotice message={error} />}
       {result && !busy && (traces.length === 0
-        ? <p className={s.no} role="status">Aucun reçu ne contient l'empreinte de « {name} » ({shortHash(result.sha256)}) : ce document n'a pas été envoyé à une IA via KasTrace.</p>
+        ? <p className={s.no} role="status">Aucun reçu ne contient l'empreinte de « {name} » ({shortHash(result.sha256)}).</p>
         : <div role="status">
-            <p className={s.yes}>« {name} » a été envoyé à une IA {traces.length} fois (empreinte {shortHash(result.sha256)}) :</p>
+            <p className={s.yes}>L’empreinte de « {name} » ({shortHash(result.sha256)}) figure dans {traces.length} reçu(x).</p>
             <ul className={s.list}>{traces.map((t) => (
               <li key={t.txHash}>{formatDate(t.timestamp)} · {t.collaborateur} · {t.dossier} · {t.modele} · <TxLink txHash={t.txHash} explorerUrl={t.explorerUrl} statut={t.statut} /></li>
             ))}</ul>
