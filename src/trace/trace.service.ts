@@ -34,7 +34,7 @@ export class TraceService {
   }
 
   stats() {
-    return MOCK_STATS;
+    return { ...MOCK_STATS, kaspa: this.kaspa.status() };
   }
 
   invoice(client: string) {

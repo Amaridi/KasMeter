@@ -7,6 +7,7 @@ const TX = '8b47c2a0f30595b840ddfaee241e17ed9f684847395f82196b3878d11d50dff8';
 const EMPREINTE = '2cb4b1431b84ec15d35ed83bb927e27e8967d75f4bcd9cc4b25c8d879ae23e18';
 const EXPLORER = 'https://explorer-tn10.kaspa.org/txs/';
 
+/** Plus utilisé par KaspaService (réel depuis B2) ; gardé pour MOCK_STATS. */
 export const MOCK_STATUS = {
   mode: 'SIMULATION',
   network: 'testnet-10',
