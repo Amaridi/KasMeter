@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { PageLoader } from '../ui/Feedback/Feedback';
 import { useSession } from '@/app/session';
 import { NetworkBadge } from '../kaspa/NetworkBadge';
+import { Blobs } from './Blobs';
 import s from './AppLayout.module.css';
 
 const NAV = [
@@ -47,6 +48,7 @@ export function AppLayout() {
   useFocusMainOnRouteChange(mainRef);
   return (
     <div className={s.shell}>
+      <Blobs />
       <a href="#main" className={s.skip}>Aller au contenu</a>
       <Sidebar onSignOut={signOut} />
       <main id="main" tabIndex={-1} ref={mainRef} className={s.main}>

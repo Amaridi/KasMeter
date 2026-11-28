@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button/Button';
 import { ErrorNotice } from '@/components/ui/Feedback/Feedback';
 import { Input } from '@/components/ui/Field/Field';
 import { useSession } from '@/app/session';
+import { Blobs } from '@/components/layout/Blobs';
 import s from './ConnexionPage.module.css';
 
 export default function ConnexionPage() {
@@ -24,6 +25,7 @@ export default function ConnexionPage() {
 
   return (
     <div className={s.page}>
+      <Blobs />
       <div className={s.top}><span className={s.brand}>KasTrace</span></div>
       <div className={s.center}>
         <form className={s.card} onSubmit={submit}>
