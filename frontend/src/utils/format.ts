@@ -5,8 +5,8 @@ const kas = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 6 });
 const dt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
 export const formatEur = (v: number, digits: 0 | 2 | 4 = 2) => (digits === 0 ? eur0 : digits === 4 ? eur4 : eur2).format(v);
-/** 4 décimales sous 1 € (coûts d'appels), 2 au-delà. */
-export const formatCost = (v: number) => formatEur(v, v < 1 ? 4 : 2);
+/** 4 décimales sous 1 € (coûts d'appels), 2 au-delà ; « < 0,0001 € » plutôt qu'un faux zéro. */
+export const formatCost = (v: number) => (v > 0 && v < 0.0001 ? '< 0,0001 €' : formatEur(v, v < 1 ? 4 : 2));
 export const formatInt = (v: number) => nf.format(v);
 export const formatKas = (v: number | string) => `${kas.format(Number(v))} KAS`;
 export const formatDate = (iso: string) => dt.format(new Date(iso));

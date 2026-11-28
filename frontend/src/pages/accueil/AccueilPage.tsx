@@ -1,4 +1,5 @@
-import { memo, useState, type FormEvent } from 'react';
+import { memo, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/Button/Button';
 import { Card } from '@/components/ui/Card/Card';
 import { DataTable, type Column } from '@/components/ui/DataTable/DataTable';
@@ -19,7 +20,34 @@ import s from './AccueilPage.module.css';
 
 const HOT = 80;
 
-const TeamCard = memo(function TeamCard({ t }: { t: TeamStats }) {
+function BudgetEditor({ t, onSaved }: { t: TeamStats; onSaved: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [montant, setMontant] = useState(String(t.budget));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    setBusy(true); setError(null);
+    try { await api.setBudget(t.equipe, Number(montant)); setOpen(false); onSaved(); }
+    catch (err) { setError(err instanceof Error ? err.message : String(err)); }
+    finally { setBusy(false); }
+  };
+
+  if (!open) return <Button variant="outline" onClick={() => { setMontant(String(t.budget)); setOpen(true); }}>Modifier le budget</Button>;
+  return (
+    <form className={s.budgetForm} onSubmit={save}>
+      <Input label={`Budget ${t.equipe} (€)`} type="number" min="0" step="any" required value={montant} onChange={(e) => setMontant(e.target.value)} />
+      <div className={s.budgetActions}>
+        <Button type="submit" disabled={busy}>{busy ? 'Enregistrement…' : 'Enregistrer'}</Button>
+        <Button variant="outline" onClick={() => setOpen(false)}>Annuler</Button>
+      </div>
+      {error && <ErrorNotice message={error} />}
+    </form>
+  );
+}
+
+const TeamCard = memo(function TeamCard({ t, onSaved }: { t: TeamStats; onSaved: () => void }) {
   const pct = t.budget > 0 ? (t.consomme / t.budget) * 100 : 0;
   const hot = pct >= HOT;
   return (
@@ -29,6 +57,7 @@ const TeamCard = memo(function TeamCard({ t }: { t: TeamStats }) {
       <span className={s.muted}>{t.appels} appel(s) · budget {formatEur(t.budget, 0)}</span>
       <ProgressBar value={pct} label={`Budget ${t.equipe}`} tone={hot ? 'alert' : 'blue'} height={6} />
       <span className={hot ? s.pctHot : s.pct}>{pct.toFixed(1)} % du budget · reste {formatCost(t.reste)}</span>
+      <BudgetEditor t={t} onSaved={onSaved} />
     </Card>
   );
 });
@@ -48,8 +77,11 @@ const DEFAULT: AiCallInput = {
   modele: 'anthropic/claude-sonnet-5.5', prompt: 'Résume le bail commercial ci-joint et liste les clauses à risque.',
 };
 
-function TraceForm({ models, onDone }: { models: string[]; onDone: (r: AiCallResult, prompt: string) => void }) {
-  const [form, setForm] = useState(DEFAULT);
+function TraceForm({ models, initialModel, onDone }: { models: string[]; initialModel?: string; onDone: (r: AiCallResult, prompt: string) => void }) {
+  const [form, setForm] = useState<AiCallInput>(() => (initialModel ? { ...DEFAULT, modele: initialModel } : DEFAULT));
+  const ref = useRef<HTMLDivElement>(null);
+  // Arrivée depuis « Modèles & prix » : amène le formulaire pré-rempli dans la vue.
+  useEffect(() => { if (initialModel) ref.current?.scrollIntoView({ block: 'center' }); }, [initialModel]);
   const [cout, setCout] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -68,6 +100,7 @@ function TraceForm({ models, onDone }: { models: string[]; onDone: (r: AiCallRes
   };
 
   return (
+    <div ref={ref}>
     <Card as="form" className={s.form} onSubmit={submit}>
       <h2>Tracer un appel IA</h2>
       <div className={s.grid}>
@@ -91,11 +124,13 @@ function TraceForm({ models, onDone }: { models: string[]; onDone: (r: AiCallRes
       </div>
       {error && <ErrorNotice message={error} />}
     </Card>
+    </div>
   );
 }
 
 export default function AccueilPage() {
   const { session } = useSession();
+  const preselected = (useLocation().state as { modele?: string } | null)?.modele;
   const [tick, reload] = useTick();
   const stats = useAsync((signal) => api.getStats(signal), [tick]);
   const traces = useAsync((signal) => api.getTraces(signal), [tick]);
@@ -122,10 +157,10 @@ export default function AccueilPage() {
 
       <section className={s.block}>
         <h2>Budgets par équipe <span className={s.muted}>· covenant simulé</span></h2>
-        <div className={s.teams}>{d.equipes.map((t) => <TeamCard key={t.equipe} t={t} />)}</div>
+        <div className={s.teams}>{d.equipes.map((t) => <TeamCard key={t.equipe} t={t} onSaved={reload} />)}</div>
       </section>
 
-      <TraceForm models={(models.data ?? []).map((m) => m.id)} onDone={(r, prompt) => { reload(); rememberLastTrace(r.txHash, prompt); }} />
+      <TraceForm initialModel={preselected} models={(models.data ?? []).map((m) => m.id)} onDone={(r, prompt) => { reload(); rememberLastTrace(r.txHash, prompt); }} />
 
       <div className={s.stats}>
         {d.parCollaborateur.slice(0, 3).map((c) => <StatCard key={c.nom} label={c.nom} value={formatCost(c.cout)} note={`${c.appels} appel(s)`} />)}
