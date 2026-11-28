@@ -8,6 +8,7 @@ export const formatEur = (v: number, digits: 0 | 2 | 4 = 2) => (digits === 0 ? e
 /** 4 décimales sous 1 € (coûts d'appels), 2 au-delà ; « < 0,0001 € » plutôt qu'un faux zéro. */
 export const formatCost = (v: number) => (v > 0 && v < 0.0001 ? '< 0,0001 €' : formatEur(v, v < 1 ? 4 : 2));
 export const formatInt = (v: number) => nf.format(v);
-export const formatKas = (v: number | string) => `${kas.format(Number(v))} KAS`;
+// Le SDK Kaspa renvoie les montants avec des séparateurs de milliers ("4,999.99") : on les retire avant conversion.
+export const formatKas = (v: number | string) => `${kas.format(typeof v === "string" ? Number(v.replace(/,/g, "")) : v)} KAS`;
 export const formatDate = (iso: string) => dt.format(new Date(iso));
 export const shortHash = (h: string) => (h.length > 20 ? `${h.slice(0, 10)}…${h.slice(-6)}` : h);
