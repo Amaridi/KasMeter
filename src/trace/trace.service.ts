@@ -164,4 +164,15 @@ export class TraceService {
     const valide = onChain?.app === 'kastrace' && onChain.p === empreinte;
     return { valide, empreinte, empreinteOnChain: onChain?.p ?? null, acceptee: tx.accepted, explorerUrl: this.kaspa.txUrl(txHash) };
   }
+
+  find(txHash: string) {
+    return this.records.find((r) => r.txHash === txHash);
+  }
+
+  /** Démo B5 : modifie le coût stocké, sans toucher à empreinteMeta ni à la blockchain. */
+  tamper(txHash: string, cout: number) {
+    const r = this.find(txHash);
+    if (r) r.cout = cout;
+    return r;
+  }
 }
