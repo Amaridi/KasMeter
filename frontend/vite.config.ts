@@ -6,7 +6,7 @@ const VENDOR = /node_modules\/(react|react-dom|react-router|react-router-dom|sch
 
 // Routes du back NestJS (docs/plan.md, section 3) relayées vers lui en dev : pas de CORS.
 const BACK = process.env.BACK_URL ?? 'http://localhost:3000';
-const API_ROUTES = ['/kaspa', '/stats', '/traces', '/audit', '/invoice', '/ai-call', '/verify', '/models', '/budget'];
+const API_ROUTES = ['/kaspa', '/stats', '/traces', '/audit', '/invoice', '/ai-call', '/verify', '/models', '/budget', '/documents', '/demo'];
 
 export default defineConfig({
   plugins: [react()],
