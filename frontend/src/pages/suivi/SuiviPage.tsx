@@ -7,6 +7,8 @@ import { Input, Select, Textarea } from '@/components/ui/Field/Field';
 import { SegmentedControl } from '@/components/ui/SegmentedControl/SegmentedControl';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { TxLink } from '@/components/kaspa/TxLink';
+import { CostCell } from '@/components/kaspa/CostCell';
+import { ProofScope } from '@/components/kaspa/ProofScope';
 import { useAsync } from '@/hooks/useAsync';
 import { useTick } from '@/hooks/useTick';
 import { api } from '@/api';
@@ -18,7 +20,7 @@ import s from './SuiviPage.module.css';
 type View = 'equipe' | 'client' | 'collaborateur' | 'modele';
 const TABS = [
   { id: 'equipe', label: 'Équipes' }, { id: 'client', label: 'Clients' },
-  { id: 'collaborateur', label: 'Collaborateurs' }, { id: 'modele', label: 'Modèles' },
+  { id: 'collaborateur', label: 'Agents / collaborateurs' }, { id: 'modele', label: 'Modèles' },
 ] as const;
 
 function groups(d: Stats, v: View): GroupStats[] {
@@ -34,16 +36,16 @@ const GROUP_COLUMNS: readonly Column<GroupStats>[] = [
 const TRACE_COLUMNS: readonly Column<Trace>[] = [
   { key: 'date', header: 'Date', nowrap: true, render: (t) => <span className={s.muted}>{formatDate(t.timestamp)}</span> },
   { key: 'who', header: 'Équipe / client', render: (t) => <div className={s.stack}><strong>{t.equipe}</strong><span className={s.muted}>{t.client}</span></div> },
-  { key: 'user', header: 'Collaborateur', render: (t) => t.collaborateur },
-  { key: 'dossier', header: 'Dossier', render: (t) => t.dossier },
+  { key: 'user', header: 'Agent / collaborateur', render: (t) => t.collaborateur },
+  { key: 'dossier', header: 'Projet / dossier', render: (t) => t.dossier },
   { key: 'model', header: 'Modèle', render: (t) => t.modele },
-  { key: 'eur', header: 'Coût', align: 'right', render: (t) => <strong>{formatCost(t.cout)}</strong> },
-  { key: 'tx', header: 'Preuve Kaspa', render: (t) => <TxLink txHash={t.txHash} explorerUrl={t.explorerUrl} statut={t.statut} /> },
+  { key: 'eur', header: 'Coût', align: 'right', render: (t) => <strong><CostCell cout={t.cout} estime={t.coutEstimeAuto} /></strong> },
+  { key: 'tx', header: 'Reçu Kaspa', render: (t) => <TxLink txHash={t.txHash} explorerUrl={t.explorerUrl} statut={t.statut} /> },
 ];
 const INVOICE_COLUMNS: readonly Column<InvoiceLine>[] = [
   { key: 'date', header: 'Date', nowrap: true, render: (l) => formatDate(l.timestamp) },
-  { key: 'dossier', header: 'Dossier', render: (l) => l.dossier },
-  { key: 'user', header: 'Collaborateur', render: (l) => l.collaborateur },
+  { key: 'dossier', header: 'Projet / dossier', render: (l) => l.dossier },
+  { key: 'user', header: 'Agent / collaborateur', render: (l) => l.collaborateur },
   { key: 'model', header: 'Modèle', render: (l) => l.modele },
   { key: 'eur', header: 'Montant', align: 'right', render: (l) => formatCost(l.cout) },
   { key: 'tx', header: 'Preuve', render: (l) => <TxLink txHash={l.txHash} explorerUrl={l.explorerUrl} statut={l.statut} /> },
@@ -84,7 +86,7 @@ function AuditCard({ dossiers }: { dossiers: string[] }) {
   return (
     <Card flush>
       <div className={s.head}>
-        <h2>Audit d'un dossier</h2>
+        <h2>Audit d'un projet / dossier</h2>
         {dossiers.length > 0 && <div className={s.pick}><Select label="Dossier" hideLabel options={dossiers} value={current} onChange={(e) => setDossier(e.target.value)} /></div>}
       </div>
       {!current ? <p className={s.empty}>Aucun appel tracé pour l'instant.</p>
@@ -121,7 +123,7 @@ function VerifyCard() {
   };
   return (
     <Card as="form" className={s.verify} onSubmit={submit}>
-      <h2>Vérifier une trace</h2>
+      <h2>Vérifier un reçu</h2>
       <p className={s.muted}>Relit la transaction sur le réseau Kaspa (API publique) et compare son empreinte au prompt : aucune confiance en KasTrace n'est nécessaire.</p>
       <Input label="txHash" required className={s.mono} value={form.txHash} onChange={(e) => setForm((f) => ({ ...f, txHash: e.target.value }))} />
       <Textarea label="Prompt original (détenu par le cabinet)" required value={form.prompt} onChange={(e) => setForm((f) => ({ ...f, prompt: e.target.value }))} />
@@ -154,7 +156,7 @@ export default function SuiviPage() {
 
   return (
     <>
-      <PageHeader title="Suivi & factures" subtitle="Chaque appel tracé, par équipe et par client, prouvé sur Kaspa" />
+      <PageHeader title="Suivi & factures" subtitle="Coût par projet, agent et modèle ; chaque ligne est un reçu vérifiable sur Kaspa" />
       <Card flush>
         <div className={s.head}><h2>Consommation</h2><SegmentedControl label="Regrouper par" tabs={TABS} value={view} onChange={setView} /></div>
         <DataTable columns={GROUP_COLUMNS} rows={groups(stats.data, view)} rowKey={groupKey} minWidth={420} />
@@ -169,6 +171,7 @@ export default function SuiviPage() {
       <InvoiceCard clients={clients} />
       <AuditCard dossiers={dossiers} />
       <VerifyCard />
+      <ProofScope />
     </>
   );
 }
