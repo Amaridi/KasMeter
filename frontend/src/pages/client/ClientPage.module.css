@@ -1,0 +1,7 @@
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.head { padding: 16px 16px 8px; }
+.head h2 { font-size: 18px; font-weight: 600; }
+.muted { color: var(--grey); font-size: 13px; }
+.empty { padding: 8px 16px 20px; color: var(--grey); font-size: 14px; }
+.foot { padding: 12px 16px 16px; }
+.back { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--border); border-radius: var(--r-pill); background: #fff; font-size: 14px; font-weight: 500; }

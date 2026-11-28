@@ -9,15 +9,18 @@ export interface KaspaStatus {
 }
 
 export type TraceStatut = 'ENREGISTRE' | 'SIMULE';
+/** Pièce jointe : seule l'empreinte SHA-256 (calculée dans le navigateur) part vers le back. */
+export interface DocumentRef { nom: string; sha256: string }
 export interface Trace {
   txHash: string; explorerUrl: string; empreinte: string; empreinteMeta: string;
   collaborateur: string; equipe: string; client: string; dossier: string; modele: string;
   cout: number; coutEstimeAuto: boolean; feesKas: number; statut: TraceStatut; timestamp: string;
+  documents?: DocumentRef[];
 }
 
 export interface AiCallInput {
   collaborateur: string; equipe: string; client: string; dossier: string; modele: string;
-  prompt: string; coutEstime?: number;
+  prompt: string; coutEstime?: number; documents?: DocumentRef[];
 }
 export interface AiCallResult { txHash: string; explorerUrl: string; empreinte: string; cout: number; statut: TraceStatut; timestamp: string }
 
@@ -48,3 +51,20 @@ export interface VerifyResult {
 
 /** Session locale uniquement : pas d'authentification côté back (hors scope du MVP). */
 export interface Session { email: string }
+
+/** GET /verify/trace/:txHash : métadonnées stockées recalculées vs payload on-chain (`m`). */
+export interface TraceIntegrity {
+  txHash: string; integre: boolean; source: 'chain' | 'local';
+  empreinteMetaRecalculee: string; empreinteMetaOnChain: string | null; raison?: string; explorerUrl: string;
+}
+/** GET /verify/invoice/:client. */
+export interface InvoiceIntegrity {
+  client: string; integre: boolean; nbLignes: number; nbAlterees: number;
+  lignes: { txHash: string; integre: boolean; raison?: string }[];
+}
+/** GET /documents/:sha256 : « ce document a-t-il été envoyé à une IA ? ». */
+export interface DocumentTrace {
+  txHash: string; explorerUrl: string; timestamp: string; collaborateur: string;
+  client: string; dossier: string; modele: string; statut: TraceStatut;
+}
+export interface DocumentLookup { sha256: string; trouve: boolean; traces: DocumentTrace[] }

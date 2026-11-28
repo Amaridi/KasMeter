@@ -1,0 +1,5 @@
+.wrap { display: flex; flex-direction: column; gap: 6px; min-width: 190px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.ok, .bad { font-size: 12px; line-height: 1.35; padding: 6px 10px; border-radius: var(--r-field); margin: 0; }
+.ok { background: #e3f5ea; color: #14652f; }
+.bad { background: var(--alert-bg); color: var(--alert-text); }

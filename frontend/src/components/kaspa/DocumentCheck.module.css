@@ -1,0 +1,8 @@
+.card { display: flex; flex-direction: column; gap: 12px; }
+.card h2 { font-size: 18px; font-weight: 600; }
+.muted { color: var(--grey); font-size: 13px; }
+.pick input { font-size: 14px; min-height: 44px; }
+.yes, .no { font-size: 14px; padding: 10px 14px; border-radius: var(--r-field); }
+.yes { background: var(--blue-light); color: var(--blue-dark); font-weight: 600; margin-bottom: 8px; }
+.no { background: #e3f5ea; color: #14652f; }
+.list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }

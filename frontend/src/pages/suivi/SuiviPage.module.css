@@ -11,3 +11,5 @@
 .valid { padding: 12px 16px; border-radius: var(--r-field); background: #e3f5ea; color: #14652f; font-size: 14px; }
 .invalid { padding: 12px 16px; border-radius: var(--r-field); background: var(--alert-bg); color: var(--alert-text); font-size: 14px; }
 .invoiceTools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.linkBtn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--border); border-radius: var(--r-pill); background: #fff; font-size: 14px; font-weight: 500; }
+.invoiceCheck { padding: 12px 16px 0; }

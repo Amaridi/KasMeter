@@ -31,3 +31,8 @@
 .empty { padding: 8px 16px 20px; color: var(--grey); font-size: 14px; }
 .budgetForm { display: flex; flex-direction: column; gap: 10px; }
 .budgetActions { display: flex; flex-wrap: wrap; gap: 8px; }
+.docs { display: flex; flex-direction: column; gap: 8px; }
+.docsLabel { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; }
+.docsLabel input { font-size: 14px; min-height: 44px; }
+.docList { margin: 0; padding-left: 18px; font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+.rm { border: 0; background: transparent; color: var(--blue); text-decoration: underline; font-size: 13px; padding: 0 4px; min-height: 24px; }
