@@ -72,7 +72,7 @@ function InvoiceCard({ clients }: { clients: string[] }) {
         : !inv.data ? <PageLoader />
         : <>
             <DataTable columns={INVOICE_COLUMNS} rows={inv.data.lignes} rowKey={traceKey} minWidth={720} />
-            <p className={s.total}><strong>Total : {formatCost(inv.data.totalEur)}</strong> · {inv.data.nbAppels} appel(s) · émise le {formatDate(inv.data.emiseLe)} · frais réseau Kaspa {formatKas(inv.data.fraisReseauKas)} · chaque ligne est prouvée par une transaction Kaspa.</p>
+            <p className={s.total}><strong>Total : {formatCost(inv.data.totalEur)}</strong> · {inv.data.nbAppels} appel(s) · émise le {formatDate(inv.data.emiseLe)} · frais réseau Kaspa {formatKas(inv.data.fraisReseauKas)}</p>
           </>}
     </Card>
   );
@@ -94,7 +94,7 @@ function AuditCard({ dossiers }: { dossiers: string[] }) {
         : !audit.data ? <PageLoader />
         : <>
             <DataTable columns={TRACE_COLUMNS} rows={audit.data} rowKey={traceKey} />
-            <p className={s.total}><strong>{audit.data.length} appel(s) · {formatCost(total)}</strong> sur le dossier {current} : chaque ligne est un appel IA prouvé sur Kaspa.</p>
+            <p className={s.total}><strong>{audit.data.length} appel(s) · {formatCost(total)}</strong> sur le dossier {current}.</p>
           </>}
     </Card>
   );
@@ -156,7 +156,7 @@ export default function SuiviPage() {
 
   return (
     <>
-      <PageHeader title="Suivi & factures" subtitle="Coût par projet, agent et modèle ; chaque ligne est un reçu vérifiable sur Kaspa" />
+      <PageHeader title="Suivi & factures" subtitle="Coût par projet, agent et modèle ; en mode LIVE, chaque ligne renvoie à son reçu Kaspa" />
       <Card flush>
         <div className={s.head}><h2>Consommation</h2><SegmentedControl label="Regrouper par" tabs={TABS} value={view} onChange={setView} /></div>
         <DataTable columns={GROUP_COLUMNS} rows={groups(stats.data, view)} rowKey={groupKey} minWidth={420} />
