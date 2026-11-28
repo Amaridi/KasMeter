@@ -3,12 +3,28 @@
 .skip { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .skip:focus { width: auto; height: auto; margin: 0; overflow: visible; clip: auto; top: 8px; left: 8px; z-index: 1000; padding: 12px 16px; background: #fff; color: var(--blue-dark); border-radius: var(--r-field); font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
 .main:focus { outline: none; }
-.nav { flex: 1 1 220px; max-width: 100%; padding: 28px 16px; position: relative; z-index: 1; background: rgba(255, 255, 255, .72); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); display: flex; flex-direction: column; gap: 32px; }
-.brand { font-size: 20px; font-weight: 700; letter-spacing: -.02em; padding: 0 14px; }
+.nav { flex: 1 1 220px; max-width: 100%; padding: 28px 16px; position: relative; z-index: 1; background: rgba(255, 255, 255, .72); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); display: flex; flex-direction: column; gap: 24px; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 800; letter-spacing: -.02em; padding: 0 14px;
+  background: linear-gradient(90deg, #0b1020, #2952e3, #0b1020); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: brand 8s linear infinite; }
+.logo { width: 22px; height: 22px; border-radius: 7px; flex: none; background: conic-gradient(from 0deg, #2952e3, #49eacb, #8b5cf6, #2952e3); animation: logo 6s linear infinite; box-shadow: 0 0 14px rgba(73, 234, 203, .45); }
 .links { display: flex; flex-direction: column; gap: 4px; font-weight: 500; flex: 1; }
-.link, .active { padding: 11px 14px; border-radius: var(--r-field); min-height: 44px; transition: background-color .2s, color .2s, transform .2s; }
+.section { margin: 10px 14px 4px; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #8a93ad; }
+.link, .active { position: relative; display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 14px; min-height: 46px; transition: background-color .25s, color .25s, transform .25s, box-shadow .25s; }
+.icon { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 9px; background: rgba(41, 82, 227, .08); color: var(--blue); font-size: 15px; transition: transform .3s, background .3s, color .3s; }
+.label { flex: 1; }
+.kbd { position: absolute; right: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; padding: 2px 6px; border-radius: 6px; color: #8a93ad; border: 1px solid rgba(138, 147, 173, .35); opacity: 0; transform: translateX(-4px); transition: opacity .2s, transform .2s; }
 .link:hover { background: rgba(41, 82, 227, .07); transform: translateX(3px); }
-.active { background: var(--blue-light); color: var(--blue-dark); }
+.link:hover .icon { transform: rotate(-8deg) scale(1.08); background: rgba(41, 82, 227, .14); }
+.link:hover .kbd, .active .kbd { opacity: 1; transform: none; }
+.active { background: linear-gradient(135deg, #0b1020, #1a2a5e); color: #fff; box-shadow: 0 8px 22px rgba(11, 16, 32, .28); }
+.active .icon { background: rgba(73, 234, 203, .16); color: #49eacb; box-shadow: 0 0 12px rgba(73, 234, 203, .35); }
+.active .kbd { color: #aab6dd; border-color: rgba(170, 182, 221, .35); }
+.active::before { content: ''; position: absolute; left: -16px; top: 12px; bottom: 12px; width: 3px; border-radius: 3px; background: #49eacb; box-shadow: 0 0 10px #49eacb; }
+.ext { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; border-radius: 12px; font-size: 14px; color: var(--grey); transition: background-color .2s, color .2s; }
+.ext:hover { background: rgba(41, 82, 227, .07); color: var(--blue); }
+@keyframes brand { to { background-position: 200% 0; } }
+@keyframes logo { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .brand, .logo { animation: none; } }
 .out { border: 0; background: transparent; text-align: left; padding: 11px 14px; color: var(--grey); font-size: 14px; min-height: 44px; }
 .main { position: relative; z-index: 1; flex: 999 1 560px; min-width: 0; padding: 32px 40px 56px; display: flex; flex-direction: column; gap: 24px; }
 /* Sidebar fixe sur grand écran : badge réseau et déconnexion toujours visibles. */
