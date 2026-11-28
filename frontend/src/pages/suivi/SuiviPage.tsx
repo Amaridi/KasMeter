@@ -1,76 +1,145 @@
-import { useDeferredValue, useMemo, useState } from 'react';
-import { Badge, type BadgeTone } from '@/components/ui/Badge/Badge';
+import { useDeferredValue, useMemo, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/Button/Button';
 import { Card } from '@/components/ui/Card/Card';
 import { DataTable, type Column } from '@/components/ui/DataTable/DataTable';
 import { ErrorNotice, PageLoader } from '@/components/ui/Feedback/Feedback';
-import { Input } from '@/components/ui/Field/Field';
+import { Input, Select, Textarea } from '@/components/ui/Field/Field';
 import { SegmentedControl } from '@/components/ui/SegmentedControl/SegmentedControl';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { useAsync, type AsyncState } from '@/hooks/useAsync';
+import { TxLink } from '@/components/kaspa/TxLink';
+import { useAsync } from '@/hooks/useAsync';
+import { useTick } from '@/hooks/useTick';
 import { api } from '@/api';
-import { formatEur, formatInt } from '@/utils/format';
-import type { CallLog, Invoice, InvoiceStatus } from '@/types/models';
+import { formatCost, formatDate, formatInt } from '@/utils/format';
+import { readLastTrace } from '@/utils/lastTrace';
+import type { GroupStats, InvoiceLine, Stats, Trace, VerifyResult } from '@/types/models';
 import s from './SuiviPage.module.css';
 
-type View = 'team' | 'client';
-const TABS = [{ id: 'team', label: 'Équipes' }, { id: 'client', label: 'Clients' }] as const;
-const INVOICE_TONE: Record<InvoiceStatus, BadgeTone> = { open: 'neutral', due: 'warn', paid: 'info' };
-const INVOICE_LABEL: Record<InvoiceStatus, string> = { open: 'En cours', due: 'À payer', paid: 'Payée' };
+type View = 'equipe' | 'client' | 'collaborateur' | 'modele';
+const TABS = [
+  { id: 'equipe', label: 'Équipes' }, { id: 'client', label: 'Clients' },
+  { id: 'collaborateur', label: 'Collaborateurs' }, { id: 'modele', label: 'Modèles' },
+] as const;
 
-const COLUMNS: readonly Column<CallLog>[] = [
-  { key: 'date', header: 'Date', nowrap: true, render: (l) => <span className={s.muted}>{l.date}</span> },
-  { key: 'who', header: 'Équipe / client', render: (l) => <strong>{l.who}</strong> },
-  { key: 'user', header: 'Utilisateur', render: (l) => l.user },
-  { key: 'key', header: 'Clé', render: (l) => <Badge tone="mute">{l.key}</Badge> },
-  { key: 'model', header: 'Modèle', render: (l) => l.model },
-  { key: 'tok', header: 'Tokens', align: 'right', render: (l) => formatInt(l.tokens) },
-  { key: 'eur', header: 'Coût', align: 'right', render: (l) => <strong>{formatEur(l.eur, 4)}</strong> },
+function groups(d: Stats, v: View): GroupStats[] {
+  if (v === 'equipe') return d.equipes.map((t) => ({ nom: t.equipe, appels: t.appels, cout: t.consomme }));
+  return v === 'client' ? d.parClient : v === 'collaborateur' ? d.parCollaborateur : d.parModele;
+}
+const GROUP_COLUMNS: readonly Column<GroupStats>[] = [
+  { key: 'nom', header: 'Nom', render: (g) => <strong>{g.nom}</strong> },
+  { key: 'appels', header: 'Appels', align: 'right', render: (g) => formatInt(g.appels) },
+  { key: 'cout', header: 'Coût', align: 'right', render: (g) => formatCost(g.cout) },
 ];
-const logKey = (l: CallLog) => l.id;
 
-function InvoiceRow({ f }: { f: Invoice }) {
+const TRACE_COLUMNS: readonly Column<Trace>[] = [
+  { key: 'date', header: 'Date', nowrap: true, render: (t) => <span className={s.muted}>{formatDate(t.timestamp)}</span> },
+  { key: 'who', header: 'Équipe / client', render: (t) => <div className={s.stack}><strong>{t.equipe}</strong><span className={s.muted}>{t.client}</span></div> },
+  { key: 'user', header: 'Collaborateur', render: (t) => t.collaborateur },
+  { key: 'dossier', header: 'Dossier', render: (t) => t.dossier },
+  { key: 'model', header: 'Modèle', render: (t) => t.modele },
+  { key: 'eur', header: 'Coût', align: 'right', render: (t) => <strong>{formatCost(t.cout)}</strong> },
+  { key: 'tx', header: 'Preuve Kaspa', render: (t) => <TxLink txHash={t.txHash} explorerUrl={t.explorerUrl} statut={t.statut} /> },
+];
+const INVOICE_COLUMNS: readonly Column<InvoiceLine>[] = [
+  { key: 'date', header: 'Date', nowrap: true, render: (l) => formatDate(l.timestamp) },
+  { key: 'dossier', header: 'Dossier', render: (l) => l.dossier },
+  { key: 'user', header: 'Collaborateur', render: (l) => l.collaborateur },
+  { key: 'model', header: 'Modèle', render: (l) => l.modele },
+  { key: 'eur', header: 'Montant', align: 'right', render: (l) => formatCost(l.cout) },
+  { key: 'tx', header: 'Preuve', render: (l) => <TxLink txHash={l.txHash} explorerUrl={l.explorerUrl} statut={l.statut} /> },
+];
+const traceKey = (t: { txHash: string; timestamp: string }) => t.txHash + t.timestamp;
+const groupKey = (g: GroupStats) => g.nom;
+
+function InvoiceCard({ clients }: { clients: string[] }) {
+  const [client, setClient] = useState('');
+  const current = client || clients[0] || '';
+  const inv = useAsync((signal) => (current ? api.getInvoice(current, signal) : Promise.resolve(null)), [current]);
   return (
-    <li className={s.invoice}>
-      <div className={s.invText}><strong>{f.month}</strong><span className={s.muted}>{f.detail}</span></div>
-      <Badge tone={INVOICE_TONE[f.status]}>{INVOICE_LABEL[f.status]}</Badge>
-      <strong className={s.invEur}>{formatEur(f.eur)}</strong>
-      <a href="#pdf" className={s.pdf} aria-label={`Télécharger la facture ${f.month} en PDF`}>PDF</a>
-    </li>
+    <Card flush>
+      <div className={s.head}>
+        <h2>Facture client</h2>
+        {clients.length > 0 && <div className={s.pick}><Select label="Client" hideLabel options={clients} value={current} onChange={(e) => setClient(e.target.value)} /></div>}
+      </div>
+      {!current ? <p className={s.empty}>Aucun appel tracé pour l'instant.</p>
+        : !inv.data ? <PageLoader />
+        : <>
+            <DataTable columns={INVOICE_COLUMNS} rows={inv.data.lignes} rowKey={traceKey} minWidth={720} />
+            <p className={s.total}><strong>Total : {formatCost(inv.data.totalEur)}</strong> · {inv.data.nbAppels} appel(s) · chaque ligne est prouvée par une transaction Kaspa.</p>
+          </>}
+    </Card>
+  );
+}
+
+async function verifyWithRetry(txHash: string, prompt: string): Promise<VerifyResult> {
+  // L'API publique Kaspa met 1 à 3 s à indexer une transaction toute neuve.
+  for (let i = 0; ; i++) {
+    const r = await api.verify(txHash, prompt);
+    if (r.valide || !r.raison || i >= 2) return r;
+    await new Promise((ok) => setTimeout(ok, 2000));
+  }
+}
+
+function VerifyCard() {
+  const [form, setForm] = useState(readLastTrace);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<VerifyResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setBusy(true); setResult(null); setError(null);
+    try { setResult(await verifyWithRetry(form.txHash.trim(), form.prompt)); }
+    catch (err) { setError(err instanceof Error ? err.message : String(err)); }
+    finally { setBusy(false); }
+  };
+  return (
+    <Card as="form" className={s.verify} onSubmit={submit}>
+      <h2>Vérifier une trace</h2>
+      <p className={s.muted}>Relit la transaction sur le réseau Kaspa (API publique) et compare son empreinte au prompt : aucune confiance en KasTrace n'est nécessaire.</p>
+      <Input label="txHash" required className={s.mono} value={form.txHash} onChange={(e) => setForm((f) => ({ ...f, txHash: e.target.value }))} />
+      <Textarea label="Prompt original (détenu par le cabinet)" required value={form.prompt} onChange={(e) => setForm((f) => ({ ...f, prompt: e.target.value }))} />
+      <div><Button type="submit" disabled={busy}>{busy ? 'Lecture de la transaction…' : 'Vérifier on-chain'}</Button></div>
+      {error && <ErrorNotice message={error} />}
+      {result && (result.valide
+        ? <p className={s.valid}>Conforme : l'empreinte du prompt correspond au payload on-chain.{result.explorerUrl && <> <a href={result.explorerUrl} target="_blank" rel="noreferrer">Voir sur l'explorateur</a></>}</p>
+        : <p className={s.invalid}>Non conforme : {result.raison ?? 'empreinte différente'}.</p>)}
+    </Card>
   );
 }
 
 export default function SuiviPage() {
-  const logs: AsyncState<CallLog[]> = useAsync((signal) => api.getCallLogs(signal));
-  const invoices: AsyncState<Invoice[]> = useAsync((signal) => api.getInvoices(signal));
-  const [view, setView] = useState<View>('team');
+  const [tick] = useTick();
+  const stats = useAsync((signal) => api.getStats(signal), [tick]);
+  const traces = useAsync((signal) => api.getTraces(signal), [tick]);
+  const [view, setView] = useState<View>('equipe');
   const [query, setQuery] = useState('');
-  const deferred: string = useDeferredValue(query);
+  const q = useDeferredValue(query).trim().toLowerCase();
 
-  const rows: CallLog[] = useMemo(() => {
-    const q = deferred.trim().toLowerCase();
-    return (logs.data ?? []).filter((l) => l.kind === view && (!q || `${l.who} ${l.user} ${l.key} ${l.model}`.toLowerCase().includes(q)));
-  }, [logs.data, view, deferred]);
+  const rows = useMemo(
+    () => (traces.data ?? []).filter((t) => !q || `${t.equipe} ${t.client} ${t.collaborateur} ${t.dossier} ${t.modele} ${t.txHash}`.toLowerCase().includes(q)),
+    [traces.data, q],
+  );
+  const clients = useMemo(() => (stats.data?.parClient ?? []).map((c) => c.nom), [stats.data]);
 
-  if (logs.error || invoices.error) return <ErrorNotice message="Impossible de charger le suivi." />;
+  if (stats.error || traces.error) return <ErrorNotice message="Impossible de charger le suivi." />;
+  if (!stats.data) return <PageLoader />;
 
   return (
     <>
-      <PageHeader title="Suivi & factures" subtitle="Chaque appel tracé, par équipe et par client · données d'exemple" actions={<Button>Exporter CSV</Button>} />
-      <div className={s.filters}>
-        <SegmentedControl label="Vue" tabs={TABS} value={view} onChange={setView} />
-        <div className={s.search}><Input label="Rechercher" hideLabel pill placeholder="Clé, utilisateur, modèle…" value={query} onChange={(e) => setQuery(e.target.value)} /></div>
-        <Button variant="outline">Toutes les équipes</Button>
-        <Button variant="outline">7 derniers jours</Button>
-      </div>
+      <PageHeader title="Suivi & factures" subtitle="Chaque appel tracé, par équipe et par client, prouvé sur Kaspa" />
       <Card flush>
-        <div className={s.head}><h2>Traçabilité des appels</h2></div>
-        {logs.loading ? <PageLoader /> : <DataTable columns={COLUMNS} rows={rows} rowKey={logKey} />}
+        <div className={s.head}><h2>Consommation</h2><SegmentedControl label="Regrouper par" tabs={TABS} value={view} onChange={setView} /></div>
+        <DataTable columns={GROUP_COLUMNS} rows={groups(stats.data, view)} rowKey={groupKey} minWidth={420} />
       </Card>
-      <Card>
-        <h2 className={s.h2}>Factures</h2>
-        {invoices.loading ? <PageLoader /> : <ul className={s.invoices}>{(invoices.data ?? []).map((f) => <InvoiceRow key={f.id} f={f} />)}</ul>}
+      <Card flush>
+        <div className={s.head}>
+          <h2>Traçabilité des appels</h2>
+          <div className={s.search}><Input label="Rechercher" hideLabel pill placeholder="Équipe, client, dossier, txHash…" value={query} onChange={(e) => setQuery(e.target.value)} /></div>
+        </div>
+        {rows.length ? <DataTable columns={TRACE_COLUMNS} rows={rows} rowKey={traceKey} /> : <p className={s.empty}>Aucun appel.</p>}
       </Card>
+      <InvoiceCard clients={clients} />
+      <VerifyCard />
     </>
   );
 }

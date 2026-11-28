@@ -1,4 +1,4 @@
-import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react';
+import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import s from './Field.module.css';
 
 interface Base { label: string; hint?: string; hideLabel?: boolean }
@@ -28,6 +28,12 @@ export function Select({ label, hint, hideLabel, options, id, ...rest }: SelectP
       <select id={i} className={s.input} {...rest}>{options.map((o) => <option key={o}>{o}</option>)}</select>
     </Wrap>
   );
+}
+
+export type TextareaProps = Base & TextareaHTMLAttributes<HTMLTextAreaElement>;
+export function Textarea({ label, hint, hideLabel, id, className, ...rest }: TextareaProps) {
+  const auto: string = useId(); const i = id ?? auto;
+  return <Wrap id={i} label={label} hint={hint} hideLabel={hideLabel}><textarea id={i} className={`${s.input} ${s.area} ${className ?? ''}`} {...rest} /></Wrap>;
 }
 
 export function Checkbox({ label, ...rest }: { label: string } & InputHTMLAttributes<HTMLInputElement>) {

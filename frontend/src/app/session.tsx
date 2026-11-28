@@ -4,7 +4,7 @@ import { api } from '@/api';
 
 interface SessionCtx { session: Session | null; signIn: (email: string) => Promise<void>; signOut: () => void }
 const Ctx = createContext<SessionCtx | null>(null);
-const KEY = 'compteur.session';
+const KEY = 'kastrace.session';
 
 function read(): Session | null {
   try { const v = sessionStorage.getItem(KEY); const p: unknown = v ? JSON.parse(v) : null;

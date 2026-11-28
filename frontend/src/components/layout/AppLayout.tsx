@@ -2,24 +2,25 @@ import { memo, Suspense, useEffect, useRef, type RefObject } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { PageLoader } from '../ui/Feedback/Feedback';
 import { useSession } from '@/app/session';
+import { NetworkBadge } from '../kaspa/NetworkBadge';
 import s from './AppLayout.module.css';
 
 const NAV = [
   { to: '/', label: 'Accueil', end: true },
-  { to: '/api', label: 'API & prix' },
+  { to: '/modeles', label: 'Modèles & prix' },
   { to: '/suivi', label: 'Suivi & factures' },
-  { to: '/cles', label: 'Clés API' },
 ] as const;
 
 const Sidebar = memo(function Sidebar({ onSignOut }: { onSignOut: () => void }) {
   return (
     <nav aria-label="Navigation principale" className={s.nav}>
-      <span className={s.brand}>Compteur</span>
+      <span className={s.brand}>KasTrace</span>
       <div className={s.links}>
         {NAV.map((n) => (
           <NavLink key={n.to} to={n.to} end={'end' in n} className={({ isActive }) => (isActive ? s.active : s.link)}>{n.label}</NavLink>
         ))}
       </div>
+      <NetworkBadge />
       <button type="button" className={s.out} onClick={onSignOut}>Se déconnecter</button>
     </nav>
   );

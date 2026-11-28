@@ -1,19 +1,48 @@
-export interface Team { id: string; name: string; eur: number; tokens: number; members: string; budgetPct: number; color: string }
-export interface DashboardData {
-  month: string; user: string; spendEur: number; tokens: number; deltaPct: number;
-  budgetEur: number; consumedPct: number; forecastEur: number;
-  teams: Team[]; dailyUsage: number[];
+/**
+ * Types du contrat d'API — miroir exact de docs/plan.md, section 3.
+ * Toute modification ici doit correspondre à une modification du back (et du plan).
+ */
+export type KaspaMode = 'LIVE' | 'SIMULATION';
+export interface KaspaStatus {
+  mode: KaspaMode; network: string; address: string | null; node?: string | null;
+  balanceKas: string | null; pendingKas?: string | null; lastError: string | null;
 }
+
+export type TraceStatut = 'ENREGISTRE' | 'SIMULE';
+export interface Trace {
+  txHash: string; explorerUrl: string; empreinte: string; empreinteMeta: string;
+  collaborateur: string; equipe: string; client: string; dossier: string; modele: string;
+  cout: number; coutEstimeAuto: boolean; feesKas: number; statut: TraceStatut; timestamp: string;
+}
+
+export interface AiCallInput {
+  collaborateur: string; equipe: string; client: string; dossier: string; modele: string;
+  prompt: string; coutEstime?: number;
+}
+export interface AiCallResult { txHash: string; explorerUrl: string; empreinte: string; cout: number; statut: TraceStatut; timestamp: string }
+
+export interface TeamStats { equipe: string; budget: number; consomme: number; reste: number; appels: number }
+export interface GroupStats { nom: string; appels: number; cout: number }
+export interface Stats {
+  kaspa: KaspaStatus; totalAppels: number; totalCout: number; txOnChain: number; fraisReseauKas: number;
+  equipes: TeamStats[]; parClient: GroupStats[]; parModele: GroupStats[]; parCollaborateur: GroupStats[];
+}
+
 export interface ModelPrice {
-  id: string; name: string; provider: string; inputEur: number; outputEur: number;
-  openRouterDeltaPct: number; benchmark: number; latencyS: number; usedByUs: boolean;
+  id: string; name: string; provider: string; contextLength: number;
+  inputPerMTok: number; outputPerMTok: number; coutAppelType: number;
 }
-export interface PriceSummary { avgCostPerRequest: number; requests: number; savingEur: number; topModel: string; topModelPct: number }
-export interface Transaction { id: string; initial: string; label: string; meta: string; eur: number }
-export interface CallLog { id: string; date: string; who: string; kind: 'team' | 'client'; user: string; key: string; model: string; tokens: number; eur: number }
-export type InvoiceStatus = 'open' | 'due' | 'paid';
-export interface Invoice { id: string; month: string; detail: string; status: InvoiceStatus; eur: number }
-export type KeyStatus = 'active' | 'inactive' | 'warning';
-export interface ApiKey { id: string; initial: string; name: string; meta: string; status: KeyStatus; label: string }
-export interface NewKeyInput { provider: string; name: string; secret: string; owner: string; budgetEur: number | null; alertAt80: boolean }
+
+export interface InvoiceLine {
+  timestamp: string; dossier: string; collaborateur: string; modele: string; cout: number;
+  txHash: string; explorerUrl: string; statut: TraceStatut;
+}
+export interface Invoice { client: string; emiseLe: string; nbAppels: number; totalEur: number; fraisReseauKas: number; lignes: InvoiceLine[] }
+
+export interface VerifyResult {
+  valide: boolean; empreinte: string; empreinteOnChain?: string | null; acceptee?: boolean;
+  explorerUrl?: string; raison?: string;
+}
+
+/** Session locale uniquement : pas d'authentification côté back (hors scope du MVP). */
 export interface Session { email: string }

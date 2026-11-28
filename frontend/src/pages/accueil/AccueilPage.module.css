@@ -20,3 +20,12 @@
 .legend li { display: flex; align-items: center; gap: 6px; }
 .sq { width: 10px; height: 10px; border-radius: 3px; }
 .axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--grey); }
+.form { display: flex; flex-direction: column; gap: 16px; }
+.form h2, .tableHead h2 { font-size: 18px; font-weight: 600; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.formFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.ok { font-size: 14px; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ok code { font-size: 13px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.tableHead { padding: 16px 16px 8px; }
+.empty { padding: 8px 16px 20px; color: var(--grey); font-size: 14px; }

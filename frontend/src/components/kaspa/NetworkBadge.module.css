@@ -1,0 +1,5 @@
+.badge { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: var(--r-field); font-size: 12px; }
+.badge strong { font-size: 13px; letter-spacing: .02em; }
+.live { background: #e3f5ea; color: #14652f; }
+.sim { background: var(--alert-bg); color: var(--alert-text); }
+.off { background: var(--track); color: var(--grey); }
