@@ -48,7 +48,7 @@ const INVOICE_COLUMNS: readonly Column<InvoiceLine>[] = [
   { key: 'user', header: 'Agent / collaborateur', render: (l) => l.collaborateur },
   { key: 'model', header: 'Modèle', render: (l) => l.modele },
   { key: 'eur', header: 'Montant', align: 'right', render: (l) => formatCost(l.cout) },
-  { key: 'tx', header: 'Preuve', render: (l) => <TxLink txHash={l.txHash} explorerUrl={l.explorerUrl} statut={l.statut} /> },
+  { key: 'tx', header: 'Reçu', render: (l) => <TxLink txHash={l.txHash} explorerUrl={l.explorerUrl} statut={l.statut} /> },
 ];
 const traceKey = (t: { txHash: string; timestamp: string }) => t.txHash + t.timestamp;
 const groupKey = (g: GroupStats) => g.nom;

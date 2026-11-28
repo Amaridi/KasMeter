@@ -86,7 +86,7 @@ function TraceForm({ models, initialModel, onDone }: { models: string[]; initial
   const [cout, setCout] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [last, setLast] = useState<AiCallResult | null>(null);
+  const [last, setLast] = useState<(AiCallResult & { estime: boolean }) | null>(null);
   const set = (k: keyof AiCallInput) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const submit = async (e: FormEvent) => {
@@ -94,7 +94,7 @@ function TraceForm({ models, initialModel, onDone }: { models: string[]; initial
     setBusy(true); setError(null);
     try {
       const r = await api.traceCall({ ...form, ...(cout === '' ? {} : { coutEstime: Number(cout) }) });
-      setLast(r); onDone(r, form.prompt);
+      setLast({ ...r, estime: cout === '' }); onDone(r, form.prompt);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally { setBusy(false); }
@@ -119,7 +119,7 @@ function TraceForm({ models, initialModel, onDone }: { models: string[]; initial
         <Button type="submit" disabled={busy}>{busy ? 'Envoi de la transaction…' : 'Tracer sur Kaspa'}</Button>
         {last && !error && (
           <span className={s.ok}>
-            Tracé : <TxLink txHash={last.txHash} explorerUrl={last.explorerUrl} statut={last.statut} /> · empreinte <code>{shortHash(last.empreinte)}</code> · {formatCost(last.cout)}
+            Tracé : <TxLink txHash={last.txHash} explorerUrl={last.explorerUrl} statut={last.statut} /> · empreinte <code>{shortHash(last.empreinte)}</code> · <CostCell cout={last.cout} estime={last.estime} />
           </span>
         )}
       </div>
