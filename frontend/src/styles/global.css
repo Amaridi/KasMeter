@@ -42,3 +42,9 @@ button { cursor: pointer; }
 /* Champ fichier aligné sur les boutons de l'app (navigateurs sans ::file-selector-button : rendu natif). */
 input[type='file'] { font-family: inherit; color: inherit; }
 input[type='file']::file-selector-button { font: inherit; font-weight: 600; font-size: 14px; height: 44px; padding: 0 18px; margin-right: 12px; border: 0; border-radius: var(--r-pill); background: var(--blue-light); color: var(--blue-dark); cursor: pointer; }
+
+/* Fond doux derrière les blobs ; animations coupées si l utilisateur le demande. */
+body { background: radial-gradient(1200px 600px at 100% 0%, #eef2ff 0%, rgba(238, 242, 255, 0) 60%), var(--bg); background-attachment: fixed; }
+a, button { transition: color .2s, background-color .2s; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+@media print { body { background: #fff; } }

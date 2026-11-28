@@ -1,0 +1,11 @@
+.blobs { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .5; will-change: transform; }
+.b1 { width: 520px; height: 520px; top: -160px; left: -120px; background: radial-gradient(circle at 40% 40%, #5b7cff, rgba(41, 82, 227, 0) 70%); animation: float1 26s ease-in-out infinite alternate; }
+.b2 { width: 460px; height: 460px; top: 20%; right: -140px; background: radial-gradient(circle, #a78bfa, rgba(167, 139, 250, 0) 70%); animation: float2 30s ease-in-out infinite alternate; }
+.b3 { width: 420px; height: 420px; bottom: -160px; left: 25%; background: radial-gradient(circle, #38bdf8, rgba(56, 189, 248, 0) 70%); animation: float3 22s ease-in-out infinite alternate; }
+.b4 { width: 300px; height: 300px; top: 45%; left: 8%; background: radial-gradient(circle, #f472b6, rgba(244, 114, 182, 0) 70%); opacity: .25; animation: float2 28s ease-in-out infinite alternate-reverse; }
+@keyframes float1 { from { transform: translate(0, 0) scale(1); } to { transform: translate(120px, 80px) scale(1.12); } }
+@keyframes float2 { from { transform: translate(0, 0) scale(1); } to { transform: translate(-100px, 60px) scale(.9); } }
+@keyframes float3 { from { transform: translate(0, 0) scale(1); } to { transform: translate(80px, -90px) scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .blob { animation: none; } }
+@media print { .blobs { display: none; } }
