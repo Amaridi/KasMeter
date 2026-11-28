@@ -20,9 +20,9 @@ Le cadrage produit de référence est [`cadrage.md`](cadrage.md) (S-TRACE / KasM
 | Coût par projet / collaborateur / modèle | **Fait** : `GET /stats` (dossier = projet / mission, collaborateur = agent ou personne, équipe = service) | Vocabulaire du cadrage à utiliser dans le pitch |
 | Dossier de preuve pour un auditeur | **Fait** (simple) : `GET /audit/:dossier`, impression de facture | OK |
 | Enveloppe budget par projet (covenant, V2) | **Simulé** : budgets par équipe appliqués par le back (403) | Le présenter comme V2 (covenant Toccata) |
-| « Log modifié à la main → Vérifier le détecte » (démo, étape 6) | **À faire** (≈ 10 min) : recalculer `m` depuis la trace stockée et comparer au payload on-chain ; route de démo pour altérer une trace | **Priorité 1** si le temps le permet |
+| « Log modifié à la main → Vérifier le détecte » (démo, étape 6) | **Fait côté back** (B5) : `GET /verify/trace/:txHash`, `GET /verify/invoice/:client`, `POST /demo/tamper/:txHash` | Front : F7 |
 | Passerelle `base_url` (relais vers Anthropic/OpenAI/OpenRouter, lecture des tokens réels) | **Non fait** : le coût est estimé à partir de la longueur du prompt et des prix OpenRouter ; KasTrace ne relaie pas l'appel | Roadmap (correspond à B5) ; le dire franchement |
-| Empreinte des documents envoyés et des sources (LinkUp) ; le client vérifie un fichier | **Non fait** | Roadmap |
+| Empreinte des documents envoyés ; le client vérifie un fichier | **Fait côté back** (B6) : `documents` sur `POST /ai-call` (écrit dans `d` on-chain), `GET /documents/:sha256` | Front : F7. Sources LinkUp : roadmap |
 | Tokens et empreinte de la réponse dans le reçu | **Non fait** (dépend de la passerelle) | Roadmap |
 | Deux dashboards (entreprise / client) | **Partiel** : un dashboard ; la facture et l'audit filtrent par client / dossier | Roadmap |
 | Regroupement Merkle haute fréquence | **Non fait** | Roadmap |
