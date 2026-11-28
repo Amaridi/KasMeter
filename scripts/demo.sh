@@ -24,7 +24,12 @@ step "3. Budget dépassé : coût 999 € → 403 (covenant simulé)"
 json -w '\nHTTP %{http_code}\n' -X POST "$BASE/ai-call" -d "${CALL/\"coutEstime\":1/\"coutEstime\":999}"
 
 step "4. Vérifier on-chain : bon prompt → conforme"
-json -X POST "$BASE/verify" -d "{\"txHash\":\"$TX\",\"prompt\":\"$PROMPT\"}" | pp
+# L'API publique Kaspa met quelques secondes à indexer une tx toute neuve : on réessaie tant qu'elle est introuvable.
+for _ in $(seq 10); do
+  V=$(json -X POST "$BASE/verify" -d "{\"txHash\":\"$TX\",\"prompt\":\"$PROMPT\"}")
+  echo "$V" | grep -q introuvable || break; sleep 2
+done
+echo "$V" | pp
 
 step "5. Vérifier on-chain : une lettre changée → non conforme"
 json -X POST "$BASE/verify" -d "{\"txHash\":\"$TX\",\"prompt\":\"${PROMPT/Résume/Resume}\"}" | pp
