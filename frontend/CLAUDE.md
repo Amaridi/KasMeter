@@ -1,6 +1,6 @@
 # Front KasTrace — instructions pour Claude
 
-Lire aussi `../CLAUDE.md` (workflow Git, règles produit) et la section 5 de `../docs/plan.md`.
+Si ce n'est pas déjà fait dans la conversation, lire `../CLAUDE.md` (workflow Git, règles produit), `../docs/cadrage.md` (cadrage produit) et les sections 0 et 5 de `../docs/plan.md`.
 
 **Ce dossier `frontend/` EST le front du projet** (React 19 + Vite 8 + TypeScript 5.9 + CSS Modules). Le back NestJS est à la racine du repo et tourne sur `http://localhost:3000`.
 
