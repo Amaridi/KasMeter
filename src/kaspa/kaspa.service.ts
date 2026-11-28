@@ -79,8 +79,8 @@ export class KaspaService implements OnModuleInit, OnModuleDestroy {
       network: this.network,
       address: this.address ?? null,
       node: this.rpc?.url ?? null,
-      balanceKas: this.context?.balance ? kaspa.sompiToKaspaString(this.context.balance.mature) : null,
-      pendingKas: this.context?.balance ? kaspa.sompiToKaspaString(this.context.balance.pending) : null,
+      balanceKas: this.context?.balance ? kaspa.sompiToKaspaString(this.context.balance.mature).replace(/,/g, '') : null,
+      pendingKas: this.context?.balance ? kaspa.sompiToKaspaString(this.context.balance.pending).replace(/,/g, '') : null,
       lastError: this.lastError ?? null,
     };
   }
