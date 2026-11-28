@@ -17,10 +17,10 @@ let traces: Trace[] = [];
 const trace: Trace = {
   txHash: TX, explorerUrl: `https://explorer-tn10.kaspa.org/txs/${TX}`, empreinte: EMPREINTE, empreinteMeta: '9f01d1c6…',
   collaborateur: 'alice', equipe: 'juridique', client: 'Boulangerie Martin', dossier: 'DOS-2026-042',
-  modele: 'anthropic/claude-sonnet-5.5', cout: 0.0043, coutEstimeAuto: true, feesKas: 0.0002, statut: 'SIMULE', timestamp: new Date(Date.now() - 3_600_000).toISOString(),
+  modele: 'anthropic/claude-sonnet-5.5', cout: 0.0043, coutEstimeAuto: true, feesKas: 0, statut: 'SIMULE', timestamp: new Date(Date.now() - 3_600_000).toISOString(),
 };
 let stats: Stats = {
-  kaspa: status, totalAppels: 12, totalCout: 3.42, txOnChain: 12, fraisReseauKas: 0.0024,
+  kaspa: status, totalAppels: 12, totalCout: 3.42, txOnChain: 0, fraisReseauKas: 0,
   equipes: [
     { equipe: 'juridique', budget: 50, consomme: 2.1, reste: 47.9, appels: 7 },
     { equipe: 'compta', budget: 30, consomme: 1.02, reste: 28.98, appels: 4 },
@@ -50,7 +50,7 @@ const addTo = (list: GroupStats[], nom: string, cout: number): GroupStats[] => {
 function record(t: Trace) {
   traces = [t, ...traces];
   stats = {
-    ...stats, totalAppels: stats.totalAppels + 1, totalCout: stats.totalCout + t.cout, txOnChain: stats.txOnChain + 1, fraisReseauKas: stats.fraisReseauKas + t.feesKas,
+    ...stats, totalAppels: stats.totalAppels + 1, totalCout: stats.totalCout + t.cout,
     equipes: stats.equipes.map((e) => (e.equipe === t.equipe ? { ...e, consomme: e.consomme + t.cout, reste: e.reste - t.cout, appels: e.appels + 1 } : e)),
     parClient: addTo(stats.parClient, t.client, t.cout), parModele: addTo(stats.parModele, t.modele, t.cout), parCollaborateur: addTo(stats.parCollaborateur, t.collaborateur, t.cout),
   };
@@ -78,7 +78,7 @@ export const mockClient: ApiClient = {
     onChain.set(txHash, empreinte);
     const timestamp = new Date().toISOString();
     const explorerUrl = `https://explorer-tn10.kaspa.org/txs/${txHash}`;
-    record({ txHash, explorerUrl, empreinte, empreinteMeta: await sha256(`${i.collaborateur}${i.dossier}${timestamp}`), collaborateur: i.collaborateur, equipe: i.equipe, client: i.client, dossier: i.dossier, modele: i.modele, cout, coutEstimeAuto: i.coutEstime === undefined, feesKas: 0.0002, statut: 'SIMULE', timestamp });
+    record({ txHash, explorerUrl, empreinte, empreinteMeta: await sha256(`${i.collaborateur}${i.dossier}${timestamp}`), collaborateur: i.collaborateur, equipe: i.equipe, client: i.client, dossier: i.dossier, modele: i.modele, cout, coutEstimeAuto: i.coutEstime === undefined, feesKas: 0, statut: 'SIMULE', timestamp });
     return delay({ txHash, explorerUrl, empreinte, cout, statut: 'SIMULE', timestamp });
   },
   setBudget: (equipe, montant) => {
