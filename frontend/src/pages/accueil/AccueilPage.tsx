@@ -128,7 +128,7 @@ function TraceForm({ models, initialModel, onDone }: { models: string[]; initial
       </div>
       <Textarea label="Prompt" hint="Seule son empreinte SHA-256 part sur la blockchain" required value={form.prompt} onChange={set('prompt')} />
       <div className={s.docs}>
-        <label className={s.docsLabel}>Pièces jointes <span className={s.muted}>(au plus {MAX_DOCS} ; le fichier reste sur votre poste, seule son empreinte SHA-256 est envoyée)</span>
+        <label className={s.docsLabel}>Pièces jointes <span className={s.muted}>(au plus {MAX_DOCS} ; le fichier reste sur votre poste, son nom et son empreinte SHA-256 sont envoyés)</span>
           <input type="file" multiple disabled={docs.length >= MAX_DOCS} onChange={addFiles} />
         </label>
         {docs.length > 0 && (

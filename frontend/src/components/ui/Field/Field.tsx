@@ -35,4 +35,3 @@ export function Textarea({ label, hint, hideLabel, id, className, ...rest }: Tex
   const auto: string = useId(); const i = id ?? auto;
   return <Wrap id={i} label={label} hint={hint} hideLabel={hideLabel}><textarea id={i} className={`${s.input} ${s.area} ${className ?? ''}`} {...rest} /></Wrap>;
 }
-

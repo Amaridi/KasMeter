@@ -42,7 +42,7 @@ export default function ClientPage() {
 
   return (
     <>
-      <PageHeader title={`Écran client · ${nom}`} subtitle="Uniquement vos projets : chaque ligne est un reçu Kaspa que vous pouvez vérifier vous-même" actions={<Link to="/suivi" className={s.back}>Écran entreprise</Link>} />
+      <PageHeader title={`Vue client de démonstration · ${nom}`} subtitle="Reçus filtrés par client. Cette vue de démonstration utilise la session locale et ne fournit pas de contrôle d’accès." actions={<Link to="/suivi" className={s.back}>Écran entreprise</Link>} />
       <div className={s.stats}>
         <StatCard label="Coût IA de vos projets" value={formatCost(total)} note={`${mine.length} reçu(s)`} accent />
         {invoice.data && <StatCard label="Frais réseau Kaspa" value={formatKas(invoice.data.fraisReseauKas)} note="payés par le prestataire" />}
