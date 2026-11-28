@@ -48,8 +48,10 @@ export class TraceService {
   }
 
   /** Payload on-chain : uniquement des empreintes, jamais de donnée en clair. */
-  buildPayload(empreinte: string, empreinteMeta: string) {
-    return Buffer.from(JSON.stringify({ app: 'kastrace', v: 1, p: empreinte, m: empreinteMeta }), 'utf8');
+  buildPayload(empreinte: string, empreinteMeta: string, documents?: { sha256: string }[]) {
+    const payload: Record<string, unknown> = { app: 'kastrace', v: 1, p: empreinte, m: empreinteMeta };
+    if (documents?.length) payload.d = documents.map((d) => d.sha256);
+    return Buffer.from(JSON.stringify(payload), 'utf8');
   }
 
   async traceCall(dto: AiCallDto): Promise<TraceRecord> {
@@ -64,11 +66,12 @@ export class TraceService {
 
     const timestamp = new Date().toISOString();
     const empreinte = this.computeHash(dto.prompt);
-    const meta = { collaborateur: dto.collaborateur, equipe: dto.equipe, client: dto.client, dossier: dto.dossier, modele: dto.modele, cout: cout!, timestamp };
+    const documents = dto.documents?.length ? dto.documents.map(({ nom, sha256 }) => ({ nom, sha256 })) : undefined;
+    const meta = { collaborateur: dto.collaborateur, equipe: dto.equipe, client: dto.client, dossier: dto.dossier, modele: dto.modele, cout: cout!, timestamp, ...(documents && { documents }) };
     const empreinteMeta = this.computeHash(JSON.stringify(metaOf(meta)));
 
     const tx = await this.kaspa
-      .sendTraceTransaction(this.buildPayload(empreinte, empreinteMeta))
+      .sendTraceTransaction(this.buildPayload(empreinte, empreinteMeta, documents))
       .catch((e) => {
         throw new ServiceUnavailableException(`Transaction Kaspa refusée : ${e?.message ?? e}`);
       });
@@ -95,6 +98,17 @@ export class TraceService {
 
   byDossier(dossier: string) {
     return this.records.filter((r) => r.dossier === dossier);
+  }
+
+  /** « Ce document a-t-il été envoyé à une IA ? » : traces dont une pièce jointe a cette empreinte. */
+  byDocument(sha256: string) {
+    const h = sha256.toLowerCase();
+    const traces = this.records
+      .filter((r) => r.documents?.some((d) => d.sha256 === h))
+      .map(({ txHash, explorerUrl, timestamp, collaborateur, client, dossier, modele, statut }) => ({
+        txHash, explorerUrl, timestamp, collaborateur, client, dossier, modele, statut,
+      }));
+    return { sha256: h, trouve: traces.length > 0, traces };
   }
 
   invoice(client: string) {
