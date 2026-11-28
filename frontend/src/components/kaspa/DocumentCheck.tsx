@@ -2,7 +2,7 @@ import { useRef, useState, type ChangeEvent } from 'react';
 import { Card } from '../ui/Card/Card';
 import { ErrorNotice } from '../ui/Feedback/Feedback';
 import { TxLink } from './TxLink';
-import { api } from '@/api';
+import { api, ApiError } from '@/api';
 import { hashFile } from '@/utils/hashFile';
 import { formatDate, shortHash } from '@/utils/format';
 import type { DocumentLookup } from '@/types/models';
@@ -23,8 +23,9 @@ export function DocumentCheck({ client }: { client?: string }) {
     try {
       const doc = await hashFile(file);
       setResult(await api.getDocument(doc.sha256));
-    } catch (err) { setError(err instanceof Error ? err.message : String(err)); }
-    finally { setBusy(false); if (input.current) input.current.value = ''; }
+    } catch (err) {
+      setError(err instanceof ApiError && err.status === 404 ? 'Registre de documents indisponible (404) : le back ne propose pas encore cette recherche.' : err instanceof Error ? err.message : String(err));
+    } finally { setBusy(false); if (input.current) input.current.value = ''; }
   };
   const traces = (result?.traces ?? []).filter((t) => !client || t.client === client);
 

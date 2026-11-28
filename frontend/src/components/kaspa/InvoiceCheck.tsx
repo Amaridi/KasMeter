@@ -6,15 +6,15 @@ import type { InvoiceIntegrity } from '@/types/models';
 import s from './TraceActions.module.css';
 
 /** « Vérifier la facture » : recalcule chaque ligne (reçu stocké vs Kaspa) et signale les lignes altérées. */
-export function InvoiceCheck({ client, refresh }: { client: string; refresh?: number }) {
+export function InvoiceCheck({ client, refresh, onResult }: { client: string; refresh?: number; onResult?: (r: InvoiceIntegrity | null) => void }) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<InvoiceIntegrity | null>(null);
   const [error, setError] = useState<string | null>(null);
-  useEffect(() => { setResult(null); setError(null); }, [client, refresh]);
+  useEffect(() => { setResult(null); setError(null); onResult?.(null); }, [client, refresh]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const verify = async () => {
     setBusy(true); setError(null);
-    try { setResult(await api.verifyInvoice(client)); }
+    try { const r = await api.verifyInvoice(client); setResult(r); onResult?.(r); }
     catch (e) { setError(e instanceof Error ? e.message : String(e)); }
     finally { setBusy(false); }
   };

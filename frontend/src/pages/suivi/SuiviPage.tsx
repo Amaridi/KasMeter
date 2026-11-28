@@ -18,7 +18,7 @@ import { useTick } from '@/hooks/useTick';
 import { api } from '@/api';
 import { formatCost, formatDate, formatInt, formatKas } from '@/utils/format';
 import { readLastTrace } from '@/utils/lastTrace';
-import type { GroupStats, InvoiceLine, Stats, Trace, VerifyResult } from '@/types/models';
+import type { GroupStats, InvoiceIntegrity, InvoiceLine, Stats, Trace, VerifyResult } from '@/types/models';
 import s from './SuiviPage.module.css';
 
 type View = 'equipe' | 'client' | 'collaborateur' | 'modele';
@@ -60,6 +60,7 @@ const groupKey = (g: GroupStats) => g.nom;
 
 function InvoiceCard({ clients, tick, tampers }: { clients: string[]; tick: number; tampers: number }) {
   const [client, setClient] = useState('');
+  const [check, setCheck] = useState<InvoiceIntegrity | null>(null);
   const current = client || clients[0] || '';
   const inv = useAsync((signal) => (current ? api.getInvoice(current, signal) : Promise.resolve(null)), [current, tick]);
   return (
@@ -78,8 +79,8 @@ function InvoiceCard({ clients, tick, tampers }: { clients: string[]; tick: numb
         : !inv.data ? <PageLoader />
         : <>
             <DataTable columns={INVOICE_COLUMNS} rows={inv.data.lignes} rowKey={traceKey} minWidth={720} />
-            <div className={s.invoiceCheck}><InvoiceCheck client={current} refresh={tampers} /></div>
-            <p className={s.total}><strong>Total : {formatCost(inv.data.totalEur)}</strong> · {inv.data.nbAppels} appel(s) · émise le {formatDate(inv.data.emiseLe)} · frais réseau Kaspa {formatKas(inv.data.fraisReseauKas)} · chaque ligne est prouvée par une transaction Kaspa.</p>
+            <div className={s.invoiceCheck}><InvoiceCheck client={current} refresh={tampers} onResult={setCheck} /></div>
+            <p className={s.total}><strong>Total : {formatCost(inv.data.totalEur)}</strong> · {inv.data.nbAppels} appel(s) · émise le {formatDate(inv.data.emiseLe)} · frais réseau Kaspa {formatKas(inv.data.fraisReseauKas)} · {check?.integre === false ? 'attention : la vérification a détecté des lignes altérées, ce total ne correspond plus aux reçus.' : 'chaque ligne est prouvée par une transaction Kaspa.'}</p>
           </>}
     </Card>
   );
