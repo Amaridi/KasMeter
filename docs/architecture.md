@@ -1,7 +1,7 @@
 # Architecture KasTrace
 
 ```
- Dashboard (public/) ─┐
+ Dashboard (frontend/) ┐
  Swagger (/api) ──────┼──▶ NestJS
  curl / n8n / Make ───┘     ├─ AiCallController   POST /ai-call, GET /audit/:dossier, /stats, /invoice/:client, POST /verify
                             ├─ TraceService       SHA-256 prompt + métadonnées → payload

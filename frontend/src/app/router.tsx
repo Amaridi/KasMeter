@@ -8,7 +8,6 @@ const Connexion = lazy(() => import('@/pages/connexion/ConnexionPage'));
 const Accueil = lazy(() => import('@/pages/accueil/AccueilPage'));
 const Api = lazy(() => import('@/pages/api/ApiPage'));
 const Suivi = lazy(() => import('@/pages/suivi/SuiviPage'));
-const Cles = lazy(() => import('@/pages/cles/ClesPage'));
 
 export const router = createBrowserRouter([
   { path: '/connexion', element: <Connexion /> },
@@ -18,9 +17,8 @@ export const router = createBrowserRouter([
       element: <AppLayout />,
       children: [
         { index: true, element: <Accueil /> },
-        { path: 'api', element: <Api /> },
+        { path: 'modeles', element: <Api /> },
         { path: 'suivi', element: <Suivi /> },
-        { path: 'cles', element: <Cles /> },
       ],
     }],
   },

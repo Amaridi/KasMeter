@@ -1,11 +1,13 @@
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
 .tableHead { padding: 16px 16px 8px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .tableHead h2 { font-size: 18px; font-weight: 600; }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; min-width: min(420px, 100%); }
+.filters > * { flex: 1 1 180px; }
 .muted { font-size: 13px; color: var(--grey); }
 .model { display: flex; flex-direction: column; gap: 2px; }
-.model span { font-size: 13px; color: var(--grey); }
-.bench { display: flex; align-items: center; gap: 10px; }
-.benchBar { flex: 1; }
-.more { font-size: 14px; font-weight: 600; color: var(--blue); }
+.model span { font-size: 12px; color: var(--grey); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .list { margin: 0; padding: 0; }
+.trail { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 .eur { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.empty { padding: 8px 16px; color: var(--grey); font-size: 14px; }
+.note { padding: 8px 16px 16px; color: var(--grey); font-size: 13px; }

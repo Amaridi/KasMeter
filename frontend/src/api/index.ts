@@ -1,3 +1,6 @@
+import { httpClient } from './httpClient';
 import { mockClient } from './mockClient';
-/** Swap this export for the real HTTP client when the backend exists. */
-export const api = mockClient;
+
+/** `VITE_MOCK=1 npm run dev` pour travailler sans back ; sinon le vrai back via le proxy Vite. */
+export const api = import.meta.env.VITE_MOCK === '1' ? mockClient : httpClient;
+export { ApiError } from './httpClient';

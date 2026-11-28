@@ -24,18 +24,17 @@ export default function ConnexionPage() {
 
   return (
     <div className={s.page}>
-      <div className={s.top}><span className={s.brand}>Compteur</span><a href="#aide">Besoin d'aide ?</a></div>
+      <div className={s.top}><span className={s.brand}>KasTrace</span></div>
       <div className={s.center}>
         <form className={s.card} onSubmit={submit}>
           <div className={s.intro}>
             <h1>Bon retour</h1>
-            <p>Connectez-vous pour suivre les comptes IA de votre entreprise.</p>
+            <p>Le registre vérifiable des appels IA de votre cabinet.</p>
           </div>
           <Input label="E-mail professionnel" type="email" required placeholder="prenom.nom@entreprise.com" value={email} onChange={(e) => setEmail(e.target.value)} />
           {failed && <ErrorNotice message="Connexion impossible. Réessayez." />}
           <Button type="submit" size="lg" disabled={busy}>Continuer</Button>
-          <Button variant="soft" size="lg">Se connecter avec le SSO</Button>
-          <p className={s.note}>Accès réservé à [NOM DE L'ENTREPRISE]</p>
+          <p className={s.note}>Démo : aucune authentification, la session reste dans ce navigateur.</p>
         </form>
       </div>
     </div>

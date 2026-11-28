@@ -7,7 +7,7 @@ export function useAsync<T>(load: (signal: AbortSignal) => Promise<T>, deps: rea
   const [state, setState] = useState<AsyncState<T>>({ data: null, error: null, loading: true });
   useEffect(() => {
     const ctl = new AbortController();
-    setState({ data: null, error: null, loading: true });
+    setState((prev) => ({ data: prev.data, error: null, loading: prev.data === null }));
     load(ctl.signal).then(
       (data) => setState({ data, error: null, loading: false }),
       (e: unknown) => {

@@ -2,7 +2,7 @@
 
 > Hackathon EPITA × esiea × Kaspa — 28/11/2026 — soumission Devpost **avant 16h00**
 
-KasTrace transforme chaque appel IA d'un cabinet en **transaction Kaspa** dont le payload contient l'empreinte SHA-256 du prompt. Le back (NestJS) porte toute la logique ; le front (dashboard) affiche et déclenche, il ne parle jamais à Kaspa directement.
+KasTrace transforme chaque appel IA d'un cabinet en **transaction Kaspa** dont le payload contient l'empreinte SHA-256 du prompt. Le back (NestJS, racine du repo) porte toute la logique ; le front (React + Vite, dossier `frontend/`) affiche et déclenche, il ne parle jamais à Kaspa directement.
 
 Sommaire : [Workflow](#1-workflow-git) · [Stack](#2-stack-et-versions) · [Contrat d'API](#3-contrat-dapi) · [PR backend](#4-plan-backend) · [PR frontend](#5-plan-frontend) · [Planning](#6-planning) · [Checklist](#7-checklist-de-livraison) · [Questions ouvertes](#8-questions-ouvertes)
 
@@ -33,9 +33,7 @@ Ordre de merge et dépendances :
 ```
 B1 (squelette + mocks) ──┬──▶ B2 (Kaspa) ──▶ B3 (trace, budget, stats) ──▶ B4 (prix, verify) ──▶ B5 (bonus)
                          │
-                         └──▶ F1 (shell) ──▶ F2 (Accueil) ─┬─▶ F5 (branchement live + bonus)
-                                          ├─▶ F3 (Prix)  ──┤
-                                          └─▶ F4 (Suivi) ──┘
+                         └──▶ F1–F4 (fix/front-align, fait) ──▶ F6 (bonus) ──▶ F5 (test LIVE)
                                                               D1 (README, démo) en dernier
 ```
 
@@ -57,7 +55,7 @@ Versions figées (branches stables, sans `^` dans `package.json`) :
 | dotenv | 16.6.1 |
 | SDK Kaspa WASM | 2.1.0 — build officielle rusty-kaspa (release GitHub), copiée dans `vendor/kaspa` car le paquet npm est bloqué en 0.13 |
 | websocket | 1.0.35 (WebSocket global requis par le SDK sous Node) |
-| Front | HTML + JS vanilla, aucune dépendance |
+| Front (`frontend/`) | React 19.3.1 · React Router 7.18.7 · Vite 8.4.0 · TypeScript 5.9.3 · CSS Modules, aucune lib d'UI |
 
 **Réseau** : testnet-10 par défaut. Le Resolver public n'expose aucun nœud testnet-12 (testé le 28/11) ; pour TN12, demander l'URL d'un nœud aux mentors et la mettre dans `KASPA_RPC_URL`.
 
@@ -150,14 +148,14 @@ Transaction introuvable : `{ "valide": false, "raison": "Transaction introuvable
 Arborescence cible :
 ```
 src/
-├── main.ts                     # ValidationPipe, Swagger sur /api, fichiers statiques de public/
+├── main.ts                     # ValidationPipe, Swagger sur /api
 ├── app.module.ts
 ├── kaspa/                      # KaspaModule (global) : KaspaService, KaspaController
 ├── trace/                      # TraceModule : TraceService, dto/ai-call.dto.ts
 ├── budget/budget.service.ts    # covenant simulé
 ├── models/                     # ModelsService (OpenRouter), ModelsController
 └── ai-call/ai-call.controller.ts
-scripts/keygen.ts · scripts/demo.sh · vendor/kaspa/ · public/index.html
+scripts/keygen.ts · scripts/demo.sh · vendor/kaspa/ (le front est dans frontend/, section 5)
 ```
 
 ### B1 — `feat/back-scaffold` : squelette + contrat en mocks (≈ 20 min, **à merger en premier**)
@@ -210,50 +208,56 @@ scripts/keygen.ts · scripts/demo.sh · vendor/kaspa/ · public/index.html
 
 ## 5. Plan frontend
 
-Un seul fichier `public/index.html` (HTML + `<style>` + `<script>`), servi par Nest sur `http://localhost:3000/`. Appels `fetch` en relatif (même origine, pas de CORS). Aucune librairie.
+**Le front vit dans `frontend/`** : application React + Vite + TypeScript, indépendante du back (son propre `package.json`).
 
-### F1 — `feat/front-shell` : structure (≈ 15 min, après B1)
-- Header : titre « KasTrace · registre de l'IA vérifiable », 3 onglets (Accueil, Modèles & prix, Suivi & factures), badge à droite.
-- Navigation : 3 `<section>` affichées/masquées en JS, pas de routeur.
-- Thème : couleurs en variables CSS sur `:root` + variante `@media (prefers-color-scheme: dark)`.
-- Helpers : `api(url)` / `post(url, body)` (lèvent une erreur avec `message` si `!ok`), `eur(n)` (4 décimales sous 1 €), `esc(s)` (échappement HTML **obligatoire** avant tout `innerHTML`), `table(el, colonnes, lignes, texteVide)`, `short(hash)` → `8b47c2a0f3…d50dff8`.
-- Constante `MOCK` : `true` = réponses du contrat codées en dur ; `false` = vraie API.
-- Badge : `LIVE` vert ou `SIMULATION` orange + réseau + solde en KAS (`stats.kaspa`).
-- **Fini quand** : on navigue entre 3 onglets vides, en clair et en sombre.
+```
+frontend/
+├── vite.config.ts              # proxy dev : /stats, /traces, /ai-call… → http://localhost:3000
+├── src/
+│   ├── types/models.ts         # types du contrat (miroir exact de la section 3)
+│   ├── api/
+│   │   ├── client.ts           # interface ApiClient : la SEULE porte d'entrée des pages
+│   │   ├── httpClient.ts       # implémentation réelle (fetch vers le back)
+│   │   ├── mockClient.ts       # données factices conformes au contrat
+│   │   └── index.ts            # VITE_MOCK=1 → mock, sinon http
+│   ├── app/                    # router.tsx, session.tsx (session locale, pas d'auth back)
+│   ├── components/
+│   │   ├── ui/                 # Button, Card, DataTable, Field, Badge, StatCard, ProgressBar…
+│   │   ├── layout/             # AppLayout (sidebar + badge réseau), PageHeader, ProtectedRoute
+│   │   └── kaspa/              # TxLink (lien explorateur + badge « simulé »), NetworkBadge (LIVE/SIMULATION)
+│   ├── hooks/                  # useAsync (chargement annulable), useTick (rafraîchissement 5 s)
+│   ├── pages/                  # connexion, accueil, api (= Modèles & prix), suivi
+│   └── utils/                  # format.ts (€, KAS, dates, hash), lastTrace.ts
+```
 
-### F2 — `feat/front-accueil` : page de démo (≈ 30 min)
-1. **Chiffres clés** (4 cartes, `GET /stats`) : appels tracés (`totalAppels`), coût IA total (`totalCout`), transactions on-chain (`txOnChain`), frais réseau en KAS (`fraisReseauKas`, jusqu'à 6 décimales : ça montre que c'est quasi gratuit).
-2. **Consommation par équipe** (`stats.equipes`) : nom, nombre d'appels, `consommé / budget` en €, barre de progression CSS, couleur d'alerte au-delà de 80 %. Titre : « budget = covenant simulé ».
-3. **Par collaborateur** (`stats.parCollaborateur`) : collaborateur · appels · coût.
-4. **Formulaire « Tracer un appel IA »** (`POST /ai-call`) :
-   - champs collaborateur, équipe, client, dossier (pré-remplis pour la démo), modèle (`<select>` rempli par `/models`, défaut un Claude Sonnet), coût en € (optionnel), prompt ;
-   - pendant l'envoi : bouton désactivé + « Envoi de la transaction… » ;
-   - succès : txHash raccourci cliquable vers `explorerUrl` (nouvel onglet), empreinte raccourcie, coût ; pré-remplir le formulaire « Vérifier » de la page Suivi ; rafraîchir ;
-   - erreur : `message` en orange (cas démo : coût `999` → « Budget dépassé ») ;
-   - ne pas vider le formulaire (on rejoue vite pendant la démo).
-5. **Derniers appels** (`GET /traces`, 10 premiers) : heure · collaborateur · dossier · modèle · coût · transaction (+ badge « simulé »). Si vide : « Aucun appel tracé. Utilisez le formulaire ci-dessus ou Swagger (/api). »
-- Rafraîchissement : `setInterval(refresh, 5000)` + après chaque action.
+```bash
+cd frontend && nvm use && npm install
+npm run dev                 # http://localhost:5173, back attendu sur :3000
+VITE_MOCK=1 npm run dev     # sans back
+```
 
-### F3 — `feat/front-modeles` : comparatif des prix (≈ 15 min)
-- Filtres : `<select>` fournisseur (« Tous » + `provider` uniques) et recherche texte sur `id` + `name` ; filtrage côté front.
-- Tableau : modèle (`name` + `id` en petit, monospace) · contexte (`200 k`) · € / M tokens entrée · € / M tokens sortie · appel type (€, 4 décimales).
-- Note sous le tableau : « Appel type = 1 000 tokens en entrée + 500 en sortie. Chaque appel est prouvé par une transaction Kaspa à ~0,0001 KAS de frais. »
-- `[]` → « Prix indisponibles (OpenRouter injoignable) » ; le champ modèle du formulaire passe en texte libre, coût obligatoire.
-- Bonus : clic sur une ligne → sélectionne le modèle dans le formulaire et bascule sur Accueil.
+Règles :
+- Les pages n'appellent **que** `api` (`@/api`), jamais `fetch` directement.
+- Un champ affiché doit exister dans le contrat (section 3). Pas de donnée inventée (benchmark, latence, tokens…) : critère « No AI slop ».
+- Toute preuve s'affiche avec `<TxLink>` (lien explorateur, badge « simulé »).
 
-### F4 — `feat/front-suivi` : traçabilité et facture (≈ 25 min)
-1. **Par client** (`stats.parClient`) et **par modèle** (`stats.parModele`) : deux tableaux côte à côte, empilés sur mobile.
-2. **Facture client** (`GET /invoice/:client`, avec `encodeURIComponent`) : `<select>` des clients (garder la sélection au rafraîchissement), tableau date · dossier · collaborateur · modèle · montant · preuve (lien explorateur), puis **total**, nombre d'appels, « chaque ligne est prouvée par une transaction Kaspa ».
-3. **Vérifier une trace** (`POST /verify`) — le moment fort de la démo :
-   - champs txHash + prompt original, pré-remplis après chaque appel ;
-   - `valide: true` → vert : « Conforme : l'empreinte du prompt correspond au payload on-chain » + lien explorateur ;
-   - `valide: false` → orange : « Non conforme : » + `raison` ou « empreinte différente » ;
-   - l'API publique met 1 à 3 s à indexer une nouvelle tx : réessayer 2 fois à 2 s d'intervalle si « introuvable ».
-- Bonus : audit d'un dossier (`GET /audit/:dossier`) ; bouton « Imprimer » la facture (`window.print()` + `@media print`).
+### Pages
 
-### F5 — `chore/front-live` : branchement réel (≈ 15 min, après B3 + B4)
-- `MOCK = false`, test de bout en bout avec le back en LIVE.
-- Bonus si le temps le permet : modifier un budget (`PUT /budget/:equipe`), lisibilité sur projecteur (zoom 125 %).
+| Route | Page | Contenu | Endpoints |
+|---|---|---|---|
+| `/connexion` | Connexion | E-mail, session locale (démo, pas d'auth) | — |
+| `/` | Accueil | Coût tracé, frais Kaspa, budgets par équipe (covenant simulé), formulaire « Tracer un appel IA », top collaborateurs, derniers appels avec preuve | `/stats`, `/traces`, `/models`, `POST /ai-call` |
+| `/modeles` | Modèles & prix | Stats, comparatif OpenRouter filtrable (fournisseur, recherche), microtransactions récentes | `/models`, `/traces` |
+| `/suivi` | Suivi & factures | Consommation par équipe / client / collaborateur / modèle, traçabilité filtrable, facture client, « Vérifier une trace » | `/stats`, `/traces`, `/invoice/:client`, `POST /verify` |
+| (sidebar) | Badge réseau | LIVE / SIMULATION, réseau, solde | `/kaspa/status` |
+
+### État des PR front
+
+| PR | Statut | Contenu |
+|---|---|---|
+| F1–F4 | **Fait** (premier jet de Baptiste + PR `fix/front-align`) | Structure, 3 pages, alignement sur le contrat, éléments Kaspa |
+| F5 — `chore/front-live` | À faire | Test de bout en bout avec le back en LIVE (vraie tx, vérification conforme puis non conforme), corrections visuelles |
+| F6 — `feat/front-bonus` | Bonus | Audit d'un dossier (`/audit/:dossier`), modifier un budget (`PUT /budget/:equipe`), clic sur un modèle → pré-remplit le formulaire, impression de facture (`@media print`) |
 
 ### D1 — `docs/demo` : à la fin
 - README (description, démarrage, schéma), `demo/scenario.md`, `scripts/demo.sh` (démo complète en curl, plan B si le navigateur lâche).
@@ -264,10 +268,10 @@ Un seul fichier `public/index.html` (HTML + `<style>` + `<script>`), servi par N
 
 | Heure | Back | Front |
 |---|---|---|
-| 14h15 – 14h35 | B1 → merge | Lecture du contrat, F1 sur une branche |
-| 14h35 – 15h15 | B2 puis B3 | F1 → merge, F2, F3 (sur mocks) |
+| 14h15 – 14h45 | B1 → merge | F1–F4 → merge (`fix/front-align`) |
+| 14h45 – 15h15 | B2 puis B3 | F6 (bonus) sur mocks |
 | 15h15 | **Synchro : intégration** | |
-| 15h15 – 15h30 | B4, corrections | F4, F5 |
+| 15h15 – 15h30 | B4, corrections | F5 (test LIVE) |
 | 15h30 | **Gel des fonctionnalités** : plus que des corrections | |
 | 15h30 – 15h50 | D1, vidéo de secours | Répétition de la démo, captures Devpost |
 | 15h50 | **Soumission Devpost** | |

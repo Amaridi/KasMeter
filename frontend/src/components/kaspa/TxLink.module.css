@@ -1,0 +1,2 @@
+.wrap { display: inline-flex; align-items: center; gap: 8px; }
+.link { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: var(--blue); text-decoration: underline; text-underline-offset: 2px; }

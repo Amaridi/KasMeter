@@ -6,3 +6,4 @@
 .input::placeholder { color: #6b7488; }
 .check { display: flex; align-items: center; gap: 12px; font-size: 14px; min-height: 44px; }
 .check input { width: 20px; height: 20px; accent-color: var(--blue); }
+.area { height: auto; min-height: 88px; padding: 12px 16px; resize: vertical; font: inherit; }
