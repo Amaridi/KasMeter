@@ -259,7 +259,7 @@ Règles :
 | F5 — `chore/front-live` | À faire | Test de bout en bout avec le back en LIVE (vraie tx, vérification conforme puis non conforme), corrections visuelles |
 | F6 — `feat/front-bonus` | **Fait** (PR `feat/front-bonus`) | Audit d'un dossier (`/audit/:dossier`), modifier un budget (`PUT /budget/:equipe`), clic sur un modèle → pré-remplit le formulaire, impression de facture (`@media print`) |
 
-### D1 — `docs/demo` : à la fin
+### D1 — `docs/demo` : à la fin (fait : `demo/scenario.md`, `scripts/demo.sh`, `npm run demo`)
 - README (description, démarrage, schéma), `demo/scenario.md`, `scripts/demo.sh` (démo complète en curl, plan B si le navigateur lâche).
 
 ---
