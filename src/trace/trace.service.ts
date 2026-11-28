@@ -20,6 +20,17 @@ export interface TraceRecord {
   feesKas: number;
   statut: 'ENREGISTRE' | 'SIMULE';
   timestamp: string;
+  documents?: { nom: string; sha256: string }[]; // empreintes des fichiers envoyés (B6)
+}
+
+/**
+ * Métadonnées hachées dans `m` (payload on-chain). Source UNIQUE : traceCall et la vérification d'intégrité (B5)
+ * doivent passer par elle, sinon les empreintes divergent. `documents` n'entre que s'il est présent.
+ */
+export function metaOf(r: Pick<TraceRecord, 'collaborateur' | 'equipe' | 'client' | 'dossier' | 'modele' | 'cout' | 'timestamp' | 'documents'>) {
+  const meta: Record<string, unknown> = { collaborateur: r.collaborateur, equipe: r.equipe, client: r.client, dossier: r.dossier, modele: r.modele, cout: r.cout, timestamp: r.timestamp };
+  if (r.documents?.length) meta.documents = r.documents.map((d) => d.sha256);
+  return meta;
 }
 
 @Injectable()
@@ -53,8 +64,8 @@ export class TraceService {
 
     const timestamp = new Date().toISOString();
     const empreinte = this.computeHash(dto.prompt);
-    const meta = { collaborateur: dto.collaborateur, equipe: dto.equipe, client: dto.client, dossier: dto.dossier, modele: dto.modele, cout, timestamp };
-    const empreinteMeta = this.computeHash(JSON.stringify(meta));
+    const meta = { collaborateur: dto.collaborateur, equipe: dto.equipe, client: dto.client, dossier: dto.dossier, modele: dto.modele, cout: cout!, timestamp };
+    const empreinteMeta = this.computeHash(JSON.stringify(metaOf(meta)));
 
     const tx = await this.kaspa
       .sendTraceTransaction(this.buildPayload(empreinte, empreinteMeta))
