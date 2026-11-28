@@ -115,31 +115,58 @@ function TraceForm({ models, initialModel, onDone }: { models: string[]; initial
   return (
     <div ref={ref}>
     <Card as="form" className={s.form} onSubmit={submit}>
-      <h2>Tracer un appel IA</h2>
-      <div className={s.grid}>
-        <Input label="Agent ou collaborateur" required value={form.collaborateur} onChange={set('collaborateur')} />
-        <Input label="Équipe (service)" required value={form.equipe} onChange={set('equipe')} />
-        <Input label="Client" required value={form.client} onChange={set('client')} />
-        <Input label="Projet / dossier" required value={form.dossier} onChange={set('dossier')} />
-        {models.length
-          ? <Select label="Modèle" options={models} value={form.modele} onChange={set('modele')} />
-          : <Input label="Modèle" required value={form.modele} onChange={set('modele')} />}
-        <Input label="Coût (€)" hint="Vide = estimé via les prix du modèle" type="number" step="any" min="0" value={cout} onChange={(e) => setCout(e.target.value)} />
+      <div className={s.formHead}>
+        <h2>Tracer un appel IA</h2>
+        <p className={s.muted}>Seules des empreintes partent sur Kaspa, jamais le texte.</p>
       </div>
-      <Textarea label="Prompt" hint="Seule son empreinte SHA-256 part sur la blockchain" required value={form.prompt} onChange={set('prompt')} />
-      <div className={s.docs}>
-        <label className={s.docsLabel}>Pièces jointes <span className={s.muted}>(au plus {MAX_DOCS} ; le fichier reste sur votre poste, son nom et son empreinte SHA-256 sont envoyés)</span>
-          <input type="file" multiple disabled={docs.length >= MAX_DOCS} onChange={addFiles} />
-        </label>
-        {docs.length > 0 && (
-          <ul className={s.docList}>{docs.map((d) => (
-            <li key={d.sha256}>{d.nom} · <code>{shortHash(d.sha256)}</code>{' '}
-              <button type="button" className={s.rm} onClick={() => setDocs((l) => l.filter((x) => x !== d))} aria-label={`Retirer ${d.nom}`}>Retirer</button></li>
-          ))}</ul>
-        )}
-      </div>
+
+      <section className={s.step}>
+        <span className={s.stepNum}>1</span>
+        <div className={s.stepBody}>
+          <h3>Le prompt</h3>
+          <Textarea label="Prompt envoyé à l'IA" hideLabel required value={form.prompt} onChange={set('prompt')} />
+        </div>
+      </section>
+
+      <section className={s.step}>
+        <span className={s.stepNum}>2</span>
+        <div className={s.stepBody}>
+          <h3>Qui, et pour quel client</h3>
+          <div className={s.grid2}>
+            <Input label="Collaborateur" required value={form.collaborateur} onChange={set('collaborateur')} />
+            <Input label="Équipe" required value={form.equipe} onChange={set('equipe')} />
+            <Input label="Client" required value={form.client} onChange={set('client')} />
+            <Input label="Dossier" required value={form.dossier} onChange={set('dossier')} />
+          </div>
+        </div>
+      </section>
+
+      <section className={s.step}>
+        <span className={s.stepNum}>3</span>
+        <div className={s.stepBody}>
+          <h3>Modèle et documents</h3>
+          {models.length
+            ? <Select label="Modèle" options={models} value={form.modele} onChange={set('modele')} />
+            : <Input label="Modèle" required value={form.modele} onChange={set('modele')} />}
+          <label className={`${s.drop} ${docs.length >= MAX_DOCS ? s.dropOff : ''}`}>
+            <input type="file" multiple className="sr-only" disabled={docs.length >= MAX_DOCS} onChange={addFiles} />
+            <strong>+ Joindre un document</strong>
+            <span>Le fichier reste sur votre poste : seule son empreinte est tracée.</span>
+          </label>
+          {docs.length > 0 && (
+            <ul className={s.docList}>{docs.map((d) => (
+              <li key={d.sha256}><span>{d.nom}</span>
+                <button type="button" className={s.rm} onClick={() => setDocs((l) => l.filter((x) => x !== d))} aria-label={`Retirer ${d.nom}`}>Retirer</button></li>
+            ))}</ul>
+          )}
+          <details className={s.adv}>
+            <summary>Saisir le coût à la main (sinon calculé automatiquement)</summary>
+            <Input label="Coût (€)" type="number" step="any" min="0" value={cout} onChange={(e) => setCout(e.target.value)} />
+          </details>
+        </div>
+      </section>
       <div className={s.formFoot}>
-        <Button type="submit" disabled={busy}>{busy ? 'Envoi de la transaction…' : 'Tracer sur Kaspa'}</Button>
+        <Button type="submit" size="lg" disabled={busy}>{busy ? 'Gravure sur Kaspa…' : 'Graver le reçu sur Kaspa'}</Button>
         {last && !error && (
           <span className={s.ok}>
             Tracé : <TxLink txHash={last.txHash} explorerUrl={last.explorerUrl} statut={last.statut} /> · empreinte <code>{shortHash(last.empreinte)}</code> · <CostCell cout={last.cout} estime={last.estime} />

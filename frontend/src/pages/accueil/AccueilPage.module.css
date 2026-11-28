@@ -30,3 +30,22 @@
 .docsLabel input { font-size: 14px; min-height: 44px; }
 .docList { margin: 0; padding-left: 18px; font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
 .rm { border: 0; background: transparent; color: var(--blue); text-decoration: underline; font-size: 13px; padding: 0 4px; min-height: 24px; }
+
+/* Formulaire en 3 étapes, lisible */
+.formHead { display: flex; flex-direction: column; gap: 4px; }
+.formHead h2 { font-size: 24px; font-weight: 700; }
+.step { display: flex; gap: 18px; padding: 18px; border-radius: 18px; background: rgba(41, 82, 227, .04); border: 1px solid rgba(41, 82, 227, .1); }
+.stepNum { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; font-weight: 700;
+  color: #fff; background: linear-gradient(135deg, #0b1020, #2952e3); box-shadow: 0 6px 16px rgba(41, 82, 227, .3); }
+.stepBody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.stepBody h3 { font-size: 18px; font-weight: 600; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+.drop { display: flex; flex-direction: column; gap: 4px; padding: 18px; border-radius: 16px; border: 2px dashed rgba(41, 82, 227, .35);
+  background: rgba(255, 255, 255, .7); cursor: pointer; transition: border-color .2s, background .2s, transform .2s; }
+.drop:hover, .drop:focus-within { border-color: var(--blue); background: #fff; transform: translateY(-1px); }
+.drop strong { color: var(--blue); font-size: 17px; }
+.drop span { color: var(--grey); font-size: 15px; }
+.dropOff { opacity: .5; cursor: not-allowed; }
+.adv summary { cursor: pointer; color: var(--grey); font-size: 15px; padding: 6px 0; }
+.adv[open] summary { margin-bottom: 10px; }

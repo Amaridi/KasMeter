@@ -31,7 +31,7 @@ export const NetworkBadge = memo(function NetworkBadge() {
           {short(data.address)} ↗
         </a>
       )}
-      {!live && <span className={s.hint}>Mode simulation : aucune transaction réelle</span>}
+      {!live && <span className={s.hint}>Aucune transaction réelle : wallet absent ou réseau en cours de connexion</span>}
     </div>
   );
 });
