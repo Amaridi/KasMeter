@@ -21,7 +21,7 @@ const columns = (onUse: (id: string) => void): readonly Column<ModelPrice>[] => 
   { key: 'ctx', header: 'Contexte', align: 'right', render: (m) => `${formatInt(Math.round(m.contextLength / 1000))} k` },
   { key: 'in', header: 'Entrée / M tokens', align: 'right', render: (m) => formatEur(m.inputPerMTok) },
   { key: 'out', header: 'Sortie / M tokens', align: 'right', render: (m) => formatEur(m.outputPerMTok) },
-  { key: 'call', header: 'Appel type', align: 'right', render: (m) => <strong>{formatEur(m.coutAppelType, 4)}</strong> },
+  { key: 'call', header: 'Appel type', align: 'right', render: (m) => <strong>{formatCost(m.coutAppelType)}</strong> },
   { key: 'use', header: 'Action', render: (m) => <Button variant="soft" onClick={() => onUse(m.id)} aria-label={`Utiliser ${m.name} dans le formulaire`}>Utiliser</Button> },
 ];
 const rowKey = (m: ModelPrice) => m.id;
@@ -52,7 +52,7 @@ export default function ApiPage() {
       <PageHeader title="Modèles & prix" subtitle="Prix en direct depuis OpenRouter, convertis en euros" />
       <div className={s.stats}>
         <StatCard label="Modèles comparés" value={formatInt(models.data.length)} note={`${providers.length - 1} fournisseurs`} />
-        {cheapest && <StatCard label="Appel type le moins cher" value={formatEur(cheapest.coutAppelType, 4)} note={cheapest.name} accent />}
+        {cheapest && <StatCard label="Appel type le moins cher" value={formatCost(cheapest.coutAppelType)} note={cheapest.name} accent />}
         <StatCard label="Frais Kaspa des 5 derniers appels" value={formatKas(fees)} note="coût de la preuve on-chain" />
       </div>
       <Card flush>

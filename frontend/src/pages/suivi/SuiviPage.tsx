@@ -129,7 +129,7 @@ function VerifyCard() {
       {error && <ErrorNotice message={error} />}
       {result && (result.valide
         ? <p className={s.valid}>Conforme : l'empreinte du prompt correspond au payload on-chain.{result.explorerUrl && <> <a href={result.explorerUrl} target="_blank" rel="noreferrer">Voir sur l'explorateur</a></>}</p>
-        : <p className={s.invalid}>Non conforme : {result.raison ?? 'empreinte différente'}.</p>)}
+        : <p className={s.invalid}>{result.empreinteOnChain == null && result.raison ? `Vérification impossible : ${result.raison}.` : `Non conforme : ${result.raison ?? 'empreinte différente'}.`}</p>)}
     </Card>
   );
 }

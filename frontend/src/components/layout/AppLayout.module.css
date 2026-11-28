@@ -10,4 +10,6 @@
 .active { background: var(--blue-light); color: var(--blue-dark); }
 .out { border: 0; background: transparent; text-align: left; padding: 11px 14px; color: var(--grey); font-size: 14px; min-height: 44px; }
 .main { flex: 999 1 560px; min-width: 0; padding: 32px 40px 56px; display: flex; flex-direction: column; gap: 24px; }
+/* Sidebar fixe sur grand écran : badge réseau et déconnexion toujours visibles. */
+@media (min-width: 641px) { .nav { position: sticky; top: 0; align-self: flex-start; height: 100vh; overflow-y: auto; } }
 @media (max-width: 640px) { .main { padding: 24px 16px 40px; } .links { flex-direction: row; flex-wrap: wrap; } }
