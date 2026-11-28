@@ -166,7 +166,7 @@ export default function AccueilPage() {
 
   return (
     <>
-      <PageHeader title={`Bonjour ${session?.email.split('@')[0] ?? ''}`} subtitle="Chaque appel IA a un reçu vérifiable, gravé sur Kaspa" />
+      <PageHeader title={`Bonjour ${session?.email.split('@')[0] ?? ''}`} subtitle="Chaque appel IA a un reçu vérifiable sur Kaspa (en mode LIVE ; la simulation est signalée)" />
       <section className={s.hero}>
         <div className={s.heroMain}>
           <span className={s.heroLabel}>Coût IA tracé</span>

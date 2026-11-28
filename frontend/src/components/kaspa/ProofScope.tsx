@@ -10,7 +10,7 @@ export function ProofScope() {
         <div>
           <h3>Prouvé</h3>
           <ul>
-            <li>Un reçu horodaté par appel, écrit sur Kaspa : personne, pas même KasTrace, ne peut réécrire l'historique.</li>
+            <li>En mode LIVE, un reçu horodaté par appel écrit sur Kaspa : personne, pas même KasTrace, ne peut réécrire l'historique. En simulation, aucun reçu n'est écrit on-chain.</li>
             <li>Seules des empreintes SHA-256 sont publiées : le prompt n'est jamais on-chain.</li>
             <li>Un tiers recalcule l'empreinte d'un prompt et la compare à la chaîne.</li>
             <li>Chaque ligne de facture renvoie à son reçu dans l'explorateur.</li>
