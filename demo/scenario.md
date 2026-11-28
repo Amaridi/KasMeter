@@ -7,6 +7,6 @@ Prérequis : back sur `:3000` (`npm run start:dev`), front sur `:5173` (`cd fron
 3. **Budget** : mettre un coût de 999 € → erreur « Budget dépassé (covenant simulé) », rien n'est envoyé on-chain. Puis « Modifier le budget » d'une équipe.
 4. **Modèles & prix** : comparatif OpenRouter filtrable ; « Utiliser » sur un modèle le pré-remplit dans le formulaire.
 5. **Suivi & factures** : consommation par équipe/client, audit d'un dossier, facture client (bouton « Imprimer la facture ») avec un lien de preuve par ligne.
-6. **Vérifier une trace** : prompt d'origine → « Conforme » ; changer une lettre → « Non conforme ». Le cabinet prouve ce qu'il a envoyé à l'IA sans publier le prompt.
+6. **Vérifier une trace** (LIVE uniquement : en SIMULATION le txHash est factice et le back répond « Transaction introuvable », ce qui est normal) : prompt d'origine → « Conforme » ; changer une lettre → « Non conforme ». Le cabinet prouve ce qu'il a envoyé à l'IA sans publier le prompt.
 
 **Plan B** : `npm run demo` rejoue tout en curl. Vidéo de secours enregistrée avant 15h50.
