@@ -101,7 +101,20 @@ export class KaspaService implements OnModuleInit, OnModuleDestroy {
     return run;
   }
 
+  /** Envoie la tx ; si le nœud la refuse (vue des UTXO périmée), resynchronise le wallet et réessaie une fois. */
   private async send(payload: Buffer): Promise<TraceTxResult> {
+    try {
+      return await this.sendOnce(payload);
+    } catch (e) {
+      this.log.warn(`Envoi refusé (${e instanceof Error ? e.message : e}), resynchronisation des UTXO puis nouvel essai`);
+      await this.context!.clear();
+      await this.context!.trackAddresses([this.address!]);
+      await new Promise((r) => setTimeout(r, 1500));
+      return this.sendOnce(payload);
+    }
+  }
+
+  private async sendOnce(payload: Buffer): Promise<TraceTxResult> {
     const generator = new kaspa.Generator({
       entries: this.context!,
       outputs: [{ address: this.address!, amount: kaspa.kaspaToSompi(this.amount)! }],
