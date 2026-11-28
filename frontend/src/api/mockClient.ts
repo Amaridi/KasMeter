@@ -17,7 +17,7 @@ const trace: Trace = {
   collaborateur: 'alice', equipe: 'juridique', client: 'Boulangerie Martin', dossier: 'DOS-2026-042',
   modele: 'anthropic/claude-sonnet-5.5', cout: 0.0043, coutEstimeAuto: true, feesKas: 0.0002, statut: 'SIMULE', timestamp: '2026-11-28T14:02:11.000Z',
 };
-const stats: Stats = {
+let stats: Stats = {
   kaspa: status, totalAppels: 12, totalCout: 3.42, txOnChain: 12, fraisReseauKas: 0.0024,
   equipes: [
     { equipe: 'juridique', budget: 50, consomme: 2.1, reste: 47.9, appels: 7 },
@@ -36,6 +36,11 @@ const invoice = (client: string): Invoice => ({
   lignes: [{ timestamp: trace.timestamp, dossier: trace.dossier, collaborateur: trace.collaborateur, modele: trace.modele, cout: trace.cout, txHash: TX, explorerUrl: trace.explorerUrl, statut: trace.statut }],
 });
 
+const sha256 = async (text: string): Promise<string> =>
+  [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map((b) => b.toString(16).padStart(2, '0')).join('');
+/** Transactions « on-chain » du mock : txHash → empreinte réellement calculée à l'envoi. */
+const onChain = new Map<string, string>();
+
 export const mockClient: ApiClient = {
   login: (email) => delay({ email }),
   getStatus: (s) => delay(status, s),
@@ -44,11 +49,21 @@ export const mockClient: ApiClient = {
   getAudit: (dossier, s) => delay([{ ...trace, dossier }], s),
   getModels: (s) => delay(models, s),
   getInvoice: (client, s) => delay(invoice(client), s),
-  traceCall: (i) => delay({ txHash: TX, explorerUrl: trace.explorerUrl, empreinte: EMPREINTE, cout: i.coutEstime ?? 0.0043, statut: 'SIMULE', timestamp: new Date().toISOString() }),
+  traceCall: async (i) => {
+    const empreinte = await sha256(i.prompt);
+    const txHash = await sha256(`${empreinte}${Date.now()}`);
+    onChain.set(txHash, empreinte);
+    return delay({ txHash, explorerUrl: `https://explorer-tn10.kaspa.org/txs/${txHash}`, empreinte, cout: i.coutEstime ?? 0.0043, statut: 'SIMULE', timestamp: new Date().toISOString() });
+  },
   setBudget: (equipe, montant) => {
-    const t = stats.equipes.find((e) => e.equipe === equipe);
-    if (t) { t.budget = montant; t.reste = Math.max(0, montant - t.consomme); }
+    // Remplacement immuable : les cartes mémoïsées du front voient le changement.
+    stats = { ...stats, equipes: stats.equipes.map((e) => (e.equipe === equipe ? { ...e, budget: montant, reste: Math.max(0, montant - e.consomme) } : e)) };
     return delay(stats.equipes.map(({ appels: _appels, ...b }) => b));
   },
-  verify: (txHash, prompt) => delay({ valide: prompt.length > 0, empreinte: EMPREINTE, empreinteOnChain: EMPREINTE, acceptee: true, explorerUrl: `https://explorer-tn10.kaspa.org/txs/${txHash}` }),
+  verify: async (txHash, prompt) => {
+    const empreinte = await sha256(prompt);
+    const onChainHash = onChain.get(txHash);
+    if (!onChainHash) return delay({ valide: false, raison: 'Transaction introuvable sur le réseau (mock : seules les traces de cette session existent)', empreinte });
+    return delay({ valide: onChainHash === empreinte, empreinte, empreinteOnChain: onChainHash, acceptee: true, explorerUrl: `https://explorer-tn10.kaspa.org/txs/${txHash}` });
+  },
 };
