@@ -8,6 +8,28 @@ Sommaire : [Workflow](#1-workflow-git) · [Stack](#2-stack-et-versions) · [Cont
 
 ---
 
+## 0. Cadrage produit et écarts avec le code
+
+Le cadrage produit de référence est [`cadrage.md`](cadrage.md) (S-TRACE / KasMeter, par Lorys). Le code actuel en implémente le **cœur** ; le reste est soit à faire, soit à présenter comme roadmap.
+
+| Cadrage | État dans le code | Décision |
+|---|---|---|
+| Reçu Kaspa par appel, empreintes uniquement on-chain | **Fait** : payload `{"app","v","p","m"}`, `p` = SHA-256 du prompt, `m` = SHA-256 des métadonnées (collaborateur, équipe, client, dossier, modèle, coût, heure) | OK |
+| Vérification par un tiers (prompt ↔ chain) | **Fait** : `POST /verify`, page Suivi | OK |
+| Facture dont chaque ligne a un lien explorateur | **Fait** : `GET /invoice/:client`, page Suivi | OK |
+| Coût par projet / collaborateur / modèle | **Fait** : `GET /stats` (dossier = projet / mission, collaborateur = agent ou personne, équipe = service) | Vocabulaire du cadrage à utiliser dans le pitch |
+| Dossier de preuve pour un auditeur | **Fait** (simple) : `GET /audit/:dossier`, impression de facture | OK |
+| Enveloppe budget par projet (covenant, V2) | **Simulé** : budgets par équipe appliqués par le back (403) | Le présenter comme V2 (covenant Toccata) |
+| « Log modifié à la main → Vérifier le détecte » (démo, étape 6) | **À faire** (≈ 10 min) : recalculer `m` depuis la trace stockée et comparer au payload on-chain ; route de démo pour altérer une trace | **Priorité 1** si le temps le permet |
+| Passerelle `base_url` (relais vers Anthropic/OpenAI/OpenRouter, lecture des tokens réels) | **Non fait** : le coût est estimé à partir de la longueur du prompt et des prix OpenRouter ; KasTrace ne relaie pas l'appel | Roadmap (correspond à B5) ; le dire franchement |
+| Empreinte des documents envoyés et des sources (LinkUp) ; le client vérifie un fichier | **Non fait** | Roadmap |
+| Tokens et empreinte de la réponse dans le reçu | **Non fait** (dépend de la passerelle) | Roadmap |
+| Deux dashboards (entreprise / client) | **Partiel** : un dashboard ; la facture et l'audit filtrent par client / dossier | Roadmap |
+| Regroupement Merkle haute fréquence | **Non fait** | Roadmap |
+| Nom : KasMeter (cadrage) / KasTrace (code, README) | Divergence | À trancher par l'équipe ; le code reste KasTrace |
+
+---
+
 ## 1. Workflow Git
 
 - **`main` = toujours démontrable.** On ne pousse jamais directement dessus : tout passe par une PR.
