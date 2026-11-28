@@ -1,61 +1,142 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { createHash } from 'crypto';
 import { KaspaService } from '../kaspa/kaspa.service';
 import { BudgetService } from '../budget/budget.service';
 import { ModelsService } from '../models/models.service';
 import { AiCallDto } from './dto/ai-call.dto';
-import { MOCK_STATS, MOCK_TRACE } from '../common/mocks';
 
-export type TraceRecord = typeof MOCK_TRACE;
+export interface TraceRecord {
+  txHash: string;
+  explorerUrl: string;
+  empreinte: string; // SHA-256 du prompt
+  empreinteMeta: string; // SHA-256 des métadonnées (collaborateur, dossier, modèle, coût, date)
+  collaborateur: string;
+  equipe: string;
+  client: string;
+  dossier: string;
+  modele: string;
+  cout: number;
+  coutEstimeAuto: boolean;
+  feesKas: number;
+  statut: 'ENREGISTRE' | 'SIMULE';
+  timestamp: string;
+}
 
-/**
- * Cœur de KasTrace.
- * TODO B3 : traceCall() = coût → checkBudget → sha256(prompt) + sha256(méta)
- * → payload {"app":"kastrace","v":1,"p","m"} → KaspaService → enregistrement en mémoire.
- * TODO B4 : verify() via KaspaService.fetchTransaction().
- */
 @Injectable()
 export class TraceService {
+  private readonly records: TraceRecord[] = [];
+
   constructor(
     private readonly kaspa: KaspaService,
     private readonly budget: BudgetService,
     private readonly models: ModelsService,
   ) {}
 
+  computeHash(data: string) {
+    return createHash('sha256').update(data, 'utf8').digest('hex');
+  }
+
+  /** Payload on-chain : uniquement des empreintes, jamais de donnée en clair. */
+  buildPayload(empreinte: string, empreinteMeta: string) {
+    return Buffer.from(JSON.stringify({ app: 'kastrace', v: 1, p: empreinte, m: empreinteMeta }), 'utf8');
+  }
+
   async traceCall(dto: AiCallDto): Promise<TraceRecord> {
-    return { ...MOCK_TRACE, ...dto, cout: dto.coutEstime ?? MOCK_TRACE.cout, timestamp: new Date().toISOString() };
+    let cout = dto.coutEstime;
+    const auto = cout === undefined;
+    if (auto) {
+      const est = await this.models.estimate(dto.modele, dto.prompt);
+      if (est === null) throw new BadRequestException(`Modèle inconnu "${dto.modele}" : fournir coutEstime`);
+      cout = est;
+    }
+    this.budget.checkBudget(dto.equipe, cout!);
+
+    const timestamp = new Date().toISOString();
+    const empreinte = this.computeHash(dto.prompt);
+    const meta = { collaborateur: dto.collaborateur, equipe: dto.equipe, client: dto.client, dossier: dto.dossier, modele: dto.modele, cout, timestamp };
+    const empreinteMeta = this.computeHash(JSON.stringify(meta));
+
+    const tx = await this.kaspa
+      .sendTraceTransaction(this.buildPayload(empreinte, empreinteMeta))
+      .catch((e) => {
+        throw new ServiceUnavailableException(`Transaction Kaspa refusée : ${e?.message ?? e}`);
+      });
+    this.budget.consume(dto.equipe, cout!);
+
+    const record: TraceRecord = {
+      txHash: tx.txHash,
+      explorerUrl: this.kaspa.txUrl(tx.txHash),
+      empreinte,
+      empreinteMeta,
+      ...meta,
+      cout: cout!,
+      coutEstimeAuto: auto,
+      feesKas: Number(tx.feesSompi) / 1e8,
+      statut: tx.simulated ? 'SIMULE' : 'ENREGISTRE',
+    };
+    this.records.unshift(record);
+    return record;
   }
 
-  all(): TraceRecord[] {
-    return [MOCK_TRACE];
+  all() {
+    return this.records;
   }
 
-  byDossier(dossier: string): TraceRecord[] {
-    return [{ ...MOCK_TRACE, dossier }];
-  }
-
-  stats() {
-    return { ...MOCK_STATS, kaspa: this.kaspa.status() };
+  byDossier(dossier: string) {
+    return this.records.filter((r) => r.dossier === dossier);
   }
 
   invoice(client: string) {
-    const { timestamp, dossier, collaborateur, modele, cout, txHash, explorerUrl, statut } = MOCK_TRACE;
+    const lignes = this.records.filter((r) => r.client === client);
     return {
       client,
       emiseLe: new Date().toISOString(),
-      nbAppels: 1,
-      totalEur: cout,
-      fraisReseauKas: MOCK_TRACE.feesKas,
-      lignes: [{ timestamp, dossier, collaborateur, modele, cout, txHash, explorerUrl, statut }],
+      nbAppels: lignes.length,
+      totalEur: lignes.reduce((s, r) => s + r.cout, 0),
+      fraisReseauKas: lignes.reduce((s, r) => s + r.feesKas, 0),
+      lignes: lignes.map(({ timestamp, dossier, collaborateur, modele, cout, txHash, explorerUrl, statut }) => ({
+        timestamp, dossier, collaborateur, modele, cout, txHash, explorerUrl, statut,
+      })),
     };
   }
 
-  async verify(txHash: string, _prompt: string) {
-    return {
-      valide: true,
-      empreinte: MOCK_TRACE.empreinte,
-      empreinteOnChain: MOCK_TRACE.empreinte,
-      acceptee: true,
-      explorerUrl: 'https://explorer-tn10.kaspa.org/txs/' + txHash,
+  stats() {
+    const group = (key: keyof TraceRecord) => {
+      const m = new Map<string, { appels: number; cout: number }>();
+      for (const r of this.records) {
+        const k = String(r[key]);
+        const g = m.get(k) ?? { appels: 0, cout: 0 };
+        g.appels++;
+        g.cout += r.cout;
+        m.set(k, g);
+      }
+      return [...m].map(([nom, g]) => ({ nom, ...g })).sort((a, b) => b.cout - a.cout);
     };
+    return {
+      kaspa: this.kaspa.status(),
+      totalAppels: this.records.length,
+      totalCout: this.records.reduce((s, r) => s + r.cout, 0),
+      txOnChain: this.records.filter((r) => r.statut === 'ENREGISTRE').length,
+      fraisReseauKas: this.records.reduce((s, r) => s + r.feesKas, 0),
+      equipes: this.budget.teams().map((t) => ({ ...t, appels: this.records.filter((r) => r.equipe === t.equipe).length })),
+      parModele: group('modele'),
+      parClient: group('client'),
+      parCollaborateur: group('collaborateur'),
+    };
+  }
+
+  /** Vérification indépendante : relit la transaction via l'API publique Kaspa. */
+  async verify(txHash: string, prompt: string) {
+    const empreinte = this.computeHash(prompt);
+    const tx = await this.kaspa.fetchTransaction(txHash);
+    if (!tx) return { valide: false, raison: 'Transaction introuvable sur le réseau', empreinte };
+    let onChain: any = null;
+    try {
+      onChain = JSON.parse(Buffer.from(tx.payload, 'hex').toString('utf8'));
+    } catch {
+      /* payload non KasTrace */
+    }
+    const valide = onChain?.app === 'kastrace' && onChain.p === empreinte;
+    return { valide, empreinte, empreinteOnChain: onChain?.p ?? null, acceptee: tx.accepted, explorerUrl: this.kaspa.txUrl(txHash) };
   }
 }
