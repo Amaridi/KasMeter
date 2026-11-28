@@ -1,4 +1,4 @@
-.card { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 18px; color: #e6ecff;
+.card { position: relative; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 18px; color: #e6ecff;
   background: linear-gradient(160deg, #0b1020 0%, #111a33 60%, #0b1020 100%); overflow: hidden; isolation: isolate;
   box-shadow: 0 10px 30px rgba(11, 16, 32, .35), inset 0 0 0 1px rgba(120, 150, 255, .18); }
 /* Liseré lumineux qui tourne autour de la carte */
@@ -7,10 +7,11 @@
   animation: spin 6s linear infinite; }
 .card::after { content: ''; position: absolute; inset: 1px; z-index: -1; border-radius: 17px;
   background: linear-gradient(160deg, #0b1020 0%, #121c38 60%, #0b1020 100%); }
-.top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.mode { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: .14em; }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 8px; min-width: 0; }
+.mode { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
 .dot { width: 9px; height: 9px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 0 currentColor; animation: pulse 1.8s ease-out infinite; }
-.net { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, .08); color: #aab6dd; }
+
+.net { white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, .08); color: #aab6dd; }
 .balance { display: flex; flex-direction: column; gap: 2px; }
 .label { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: #7d89b3; }
 .balance strong { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 18px; font-weight: 600; color: #fff;
@@ -18,7 +19,7 @@
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: shine 6s linear infinite; }
 .addr { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #8fa3e8; word-break: break-all; }
 .addr:hover { color: #49eacb; }
-.hint { font-size: 12px; color: #ffb38a; }
+.hint { font-size: 12px; line-height: 1.35; color: #ffb38a; }
 .live .mode { color: #49eacb; }
 .sim .mode { color: #ff9b5e; }
 .off .mode { color: #8a93ad; }
