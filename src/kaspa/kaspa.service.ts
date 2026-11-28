@@ -17,7 +17,7 @@ export class KaspaService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger(KaspaService.name);
   readonly network = process.env.KASPA_NETWORK || 'testnet-10';
   readonly explorerUrl = process.env.KASPA_EXPLORER_URL || 'https://explorer-tn10.kaspa.org';
-  readonly apiUrl = process.env.KASPA_API_URL || 'https://api-tn10.kaspa.org';
+  readonly apiUrl = (process.env.KASPA_API_URL || 'https://api-tn10.kaspa.org').replace(/\/+$/, ''); // un « / » final casserait les URLs
   private readonly amount = process.env.KASPA_TX_AMOUNT || '1';
 
   private privateKey?: kaspa.PrivateKey;
