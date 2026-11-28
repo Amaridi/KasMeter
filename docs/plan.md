@@ -163,6 +163,47 @@ Transaction introuvable : `{ "valide": false, "raison": "Transaction introuvable
 
 **`PUT /budget/:equipe`** — body `{ "montant": 50 }` → liste des équipes (même forme que `stats.equipes` sans `appels`).
 
+### Ajouts v2 (cadrage KasMeter) — B5, B6 et F7
+
+Ces routes sont **figées** : le front peut les brancher (et les mocker) avant que le back soit mergé.
+
+| Endpoint | Utilisé par | PR back |
+|---|---|---|
+| `GET /verify/trace/:txHash` | Suivi, écran client (bouton « Vérifier ») | B5 |
+| `GET /verify/invoice/:client` | Facture, écran client (« Vérifier la facture ») | B5 |
+| `POST /demo/tamper/:txHash` | Démo : « quelqu'un modifie un log » | B5 |
+| `POST /ai-call` + `documents` | Accueil (pièces jointes) | B6 |
+| `GET /documents/:sha256` | Écran client (« Ce document a-t-il été envoyé à une IA ? ») | B6 |
+
+**`GET /verify/trace/:txHash`** — recalcule l'empreinte des métadonnées depuis la trace **stockée** et la compare au payload **on-chain** (`m`). Détecte un log modifié après coup.
+```json
+{ "txHash": "…", "integre": false, "source": "chain",
+  "empreinteMetaRecalculee": "77aa…", "empreinteMetaOnChain": "9f01…",
+  "raison": "La trace stockée ne correspond plus à la transaction Kaspa : log modifié après coup", "explorerUrl": "…" }
+```
+`source` : `chain` (lu sur Kaspa) ou `local` (trace SIMULE : comparaison avec l'empreinte enregistrée à la création). `404` si le txHash est inconnu de KasTrace. `raison` absent quand `integre: true`.
+
+**`GET /verify/invoice/:client`** — vérifie toutes les lignes de la facture.
+```json
+{ "client": "Boulangerie Martin", "integre": false, "nbLignes": 3, "nbAlterees": 1,
+  "lignes": [ { "txHash": "…", "integre": true }, { "txHash": "…", "integre": false, "raison": "…" } ] }
+```
+
+**`POST /demo/tamper/:txHash`** — body `{ "cout": 99 }` : modifie le coût de la trace stockée **sans toucher à la blockchain** (pour la démo). Renvoie la trace modifiée (forme de `GET /traces`). `404` si inconnu.
+
+**`POST /ai-call`**, champ optionnel `documents` : le front calcule le SHA-256 du fichier **dans le navigateur** (`crypto.subtle.digest`), le fichier ne quitte jamais le poste.
+```json
+{ "…": "…", "documents": [ { "nom": "contrat-logistix.pdf", "sha256": "e3b0c4…(64 hex)" } ] }
+```
+Au plus 5 documents. Les empreintes entrent dans `m` et sont aussi écrites dans le payload (`"d": ["e3b0c4…"]`). `GET /traces` renvoie `documents` quand il y en a.
+
+**`GET /documents/:sha256`**
+```json
+{ "sha256": "e3b0c4…", "trouve": true,
+  "traces": [ { "txHash": "…", "explorerUrl": "…", "timestamp": "…", "collaborateur": "hugo",
+                "client": "Logistix", "dossier": "AUDIT-RGPD", "modele": "…", "statut": "ENREGISTRE" } ] }
+```
+
 ---
 
 ## 4. Plan backend
@@ -222,7 +263,11 @@ scripts/keygen.ts · scripts/demo.sh · vendor/kaspa/ (le front est dans fronten
 - **Pas de scores de benchmark inventés** (critère « No AI slop ») : seulement des données sourcées.
 - **Fini quand** : `/models` renvoie la liste ; `verify` dit « valide » pour le bon prompt et « non valide » si on change une lettre.
 
-### B5 — `feat/back-openrouter-proxy` : bonus, seulement si décidé et si tout le reste est mergé
+### B5 — `feat/back-integrity` : intégrité des traces (voir « Ajouts v2 », section 3)
+### B6 — `feat/back-documents` : empreintes de documents (voir « Ajouts v2 », section 3)
+### F7 — `feat/front-client` : écran client `/client/:nom` (reçus, facture, « Vérifier la facture », vérification de document) + boutons « Vérifier » / « Modifier le log (démo) » dans Suivi
+
+### B7 — `feat/back-openrouter-proxy` : bonus, seulement si décidé et si tout le reste est mergé
 - Option `executer: true` sur `/ai-call` : appel réel à OpenRouter (`OPENROUTER_API_KEY`), coût calculé depuis `usage` (tokens réels), réponse renvoyée dans `reponse`.
 - Le contrat change → mettre à jour la section 3 dans la même PR.
 
