@@ -49,7 +49,7 @@ export default function ApiPage() {
 
   return (
     <>
-      <PageHeader title="Modèles & prix" subtitle="Prix en direct depuis OpenRouter, convertis en euros" />
+      <PageHeader title="Modèles & prix" subtitle="Prix en direct, en euros" />
       <div className={s.stats}>
         <StatCard label="Modèles comparés" value={formatInt(models.data.length)} note={`${providers.length - 1} fournisseurs`} />
         {cheapest && <StatCard label="Appel type le moins cher" value={formatCost(cheapest.coutAppelType)} note={cheapest.name} accent />}

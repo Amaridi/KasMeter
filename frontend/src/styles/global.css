@@ -19,7 +19,7 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 html, body, #root { min-height: 100%; }
-body { margin: 0; background: var(--bg); color: var(--navy); font-family: var(--font); font-size: 15px; line-height: 1.4; -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--bg); color: var(--navy); font-family: var(--font); font-size: 17px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
 h1, h2, h3, p { margin: 0; }
 a { color: var(--navy); text-decoration: none; }
 a:hover { color: var(--blue); }
@@ -48,3 +48,8 @@ body { background: radial-gradient(1200px 600px at 100% 0%, #eef2ff 0%, rgba(238
 a, button { transition: color .2s, background-color .2s; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 @media print { body { background: #fff; } }
+
+/* Lisibilité : petits textes rehaussés, paragraphes encadrés. */
+small, .muted { font-size: 15px !important; }
+table { font-size: 16px; }
+th { font-size: 14px; }
