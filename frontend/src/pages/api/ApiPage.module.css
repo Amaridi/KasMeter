@@ -1,0 +1,11 @@
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.tableHead { padding: 16px 16px 8px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tableHead h2 { font-size: 18px; font-weight: 600; }
+.muted { font-size: 13px; color: var(--grey); }
+.model { display: flex; flex-direction: column; gap: 2px; }
+.model span { font-size: 13px; color: var(--grey); }
+.bench { display: flex; align-items: center; gap: 10px; }
+.benchBar { flex: 1; }
+.more { font-size: 14px; font-weight: 600; color: var(--blue); }
+.list { margin: 0; padding: 0; }
+.eur { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }

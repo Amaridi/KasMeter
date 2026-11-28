@@ -1,0 +1,5 @@
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+.text { display: flex; flex-direction: column; gap: 4px; }
+.text h1 { font-size: 28px; font-weight: 700; letter-spacing: -.02em; }
+.text span { font-size: 14px; color: var(--grey); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }

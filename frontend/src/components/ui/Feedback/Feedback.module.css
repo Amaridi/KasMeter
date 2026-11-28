@@ -1,0 +1,2 @@
+.loader { padding: 48px; text-align: center; color: var(--grey); }
+.error { padding: 16px 20px; border-radius: var(--r-field); background: var(--alert-bg); color: var(--alert-text); font-weight: 500; }

@@ -1,0 +1,8 @@
+.field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.label { font-size: 13px; font-weight: 500; }
+.hint { font-size: 13px; color: var(--grey); }
+.input { height: 48px; padding: 0 16px; border: 1px solid var(--border); border-radius: var(--r-field); background: #fff; font-size: 15px; width: 100%; }
+.pill { border-radius: var(--r-pill); height: 44px; }
+.input::placeholder { color: #6b7488; }
+.check { display: flex; align-items: center; gap: 12px; font-size: 14px; min-height: 44px; }
+.check input { width: 20px; height: 20px; accent-color: var(--blue); }

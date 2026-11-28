@@ -1,0 +1,31 @@
+:root {
+  --blue: #2952e3;
+  --blue-dark: #1c3bb0;
+  --blue-light: #e8eeff;
+  --blue-mid: #4a6ff0;
+  --navy: #0b1b3f;
+  --bg: #f5f7fb;
+  --white: #ffffff;
+  --grey: #5b6478;
+  --track: #eef1f7;
+  --border: #d5dcea;
+  --alert: #c2410c;
+  --alert-text: #9a3409;
+  --alert-bg: #fdece4;
+  --r-card: 20px;
+  --r-big: 24px;
+  --r-field: 12px;
+  --r-pill: 999px;
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { min-height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--navy); font-family: var(--font); font-size: 15px; line-height: 1.4; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; }
+a { color: var(--navy); text-decoration: none; }
+a:hover { color: var(--blue); }
+button, input, select { font-family: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums; }

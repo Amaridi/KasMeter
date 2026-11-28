@@ -1,0 +1,5 @@
+.row { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--track); list-style: none; }
+.avatar { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--blue-light); color: var(--blue-dark); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
+.text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.title { font-size: 14px; font-weight: 600; }
+.meta { font-size: 13px; color: var(--grey); }

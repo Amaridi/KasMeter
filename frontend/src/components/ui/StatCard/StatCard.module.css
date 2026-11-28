@@ -1,0 +1,4 @@
+.card { padding: 20px; gap: 6px; }
+.label { font-size: 13px; color: var(--grey); }
+.value, .valueAccent { font-size: 28px; font-weight: 700; letter-spacing: -.02em; }
+.valueAccent { color: var(--blue); }
