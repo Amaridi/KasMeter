@@ -6,27 +6,41 @@
 ## Contexte
 Ce dépôt regroupe le travail de notre équipe pour le hackathon **Build AI on Kaspa** organisé par EPITA et esiea. L'objectif : concevoir et livrer en une journée un MVP qui combine intelligence artificielle et la blockchain Kaspa.
 
-## Statut
-🚧 **En cours de développement** — brainstorming et choix d'architecture en cours.
+## KasTrace — le registre de l'IA vérifiable
+Chaque appel IA d'un cabinet devient une **transaction Kaspa** dont le payload contient l'empreinte SHA-256 du prompt (jamais la donnée en clair) : vérifiable par n'importe qui sur l'explorateur, sans faire confiance à KasTrace.
 
-## Objectifs du projet
-- Explorer les cas d'usage à l'intersection de l'IA et de Kaspa.
-- Construire un MVP fonctionnel et démontrable avant la deadline de soumission (16h00).
-- Documenter les choix techniques et l'intégration Kaspa.
+**Plan d'implémentation, workflow et contrat d'API : [`docs/plan.md`](docs/plan.md)** · Architecture : [`docs/architecture.md`](docs/architecture.md)
 
-## Structure du dépôt
-```
-sc-ia/
-├── README.md
-├── docs/        # notes, architecture, recherche
-├── src/         # code source (à définir)
-└── .gitignore
+## Démarrage
+```bash
+nvm use                 # Node 24 LTS (.nvmrc)
+npm install
+cp .env.example .env
+npm run start:dev       # dashboard http://localhost:3000 · Swagger http://localhost:3000/api
+npm run keygen          # génère une clé Kaspa → la coller dans .env, puis alimenter l'adresse en KAS testnet
 ```
 
-*(Structure susceptible d'évoluer selon les décisions de l'équipe.)*
+## Structure
+```
+src/
+├── main.ts                     # ValidationPipe, Swagger (/api), sert public/
+├── app.module.ts
+├── common/mocks.ts             # réponses factices du contrat (supprimées au fil des PR B2–B4)
+├── kaspa/                      # KaspaService : SDK WASM, envoi de tx avec payload
+├── trace/                      # TraceService : hash, payload, stats, facture, vérification
+├── budget/budget.service.ts    # budgets par équipe (covenant simulé)
+├── models/                     # prix des modèles (OpenRouter)
+└── ai-call/ai-call.controller.ts
+public/index.html               # dashboard (HTML/JS vanilla)
+scripts/keygen.ts               # génération de clé Kaspa
+vendor/kaspa/                   # SDK officiel rusty-kaspa WASM 2.1.0
+```
 
-## Stack technique
-À définir. Les choix seront documentés dans `docs/architecture.md`.
+## Stack
+Node 24 LTS · TypeScript 5.9 · NestJS 11 · Swagger · SDK rusty-kaspa WASM 2.1.0 · testnet-10 (TN12 via `KASPA_RPC_URL`).
+
+## Workflow
+Une branche par fonctionnalité, une PR vers `main`, relecture croisée, squash merge, CI verte. Détails dans [`docs/plan.md`](docs/plan.md#1-workflow-git).
 
 ## Équipe
 - À compléter
@@ -37,4 +51,4 @@ sc-ia/
 - [Discord Kaspa](https://discord.gg/kaspa)
 
 ## Licence
-À définir.
+MIT
