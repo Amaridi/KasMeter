@@ -62,10 +62,10 @@ npm run start:dev
 cd frontend && npm install && npm run dev
 ```
 
-Sans clé Kaspa, tout fonctionne en **mode SIMULATION** (badge visible, transactions marquées « simulé »).
+Sans clé Kaspa, le traçage fonctionne en **mode SIMULATION** (badge visible, traces marquées « simulé »). La vérification on-chain est disponible en mode **LIVE** pour les transactions réelles.
 Pour passer en **LIVE** : `npm run keygen`, coller la clé dans `.env` (`KASPA_PRIVATE_KEY`), puis envoyer des KAS testnet à l'adresse affichée.
 
-**Démo sans navigateur :** `npm run demo` rejoue le scénario complet en ligne de commande (scénario détaillé : [`demo/scenario.md`](demo/scenario.md)).
+**Démo sans navigateur :** `npm run demo` rejoue le scénario en ligne de commande et saute la vérification on-chain pour les traces simulées (scénario détaillé : [`demo/scenario.md`](demo/scenario.md)).
 
 ## Stack
 
