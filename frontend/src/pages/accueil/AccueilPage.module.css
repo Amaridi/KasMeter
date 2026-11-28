@@ -6,20 +6,14 @@
 .heroRow { display: flex; justify-content: space-between; font-size: 14px; }
 .heroSmall { font-size: 13px; color: #dce4ff; }
 .block { display: flex; flex-direction: column; gap: 14px; }
-.block h2, .chartHead h2 { font-size: 18px; font-weight: 600; }
+.block h2 { font-size: 18px; font-weight: 600; }
 .teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
 .team { padding: 20px; gap: 10px; }
 .teamName { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
-.dot { width: 12px; height: 12px; border-radius: 50%; }
 .teamEur { font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
 .muted { font-size: 13px; color: var(--grey); }
 .pct, .pctHot { font-size: 12px; font-weight: 600; color: var(--grey); }
 .pctHot { color: var(--alert-text); }
-.chartHead { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--grey); margin: 0; padding: 0; list-style: none; }
-.legend li { display: flex; align-items: center; gap: 6px; }
-.sq { width: 10px; height: 10px; border-radius: 3px; }
-.axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--grey); }
 .form { display: flex; flex-direction: column; gap: 16px; }
 .form h2, .tableHead h2 { font-size: 18px; font-weight: 600; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }

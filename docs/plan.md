@@ -323,8 +323,9 @@ Règles :
 | PR | Statut | Contenu |
 |---|---|---|
 | F1–F4 | **Fait** (premier jet de Baptiste + PR `fix/front-align`) | Structure, 3 pages, alignement sur le contrat, éléments Kaspa |
-| F5 — `chore/front-live` | À faire | Test de bout en bout avec le back en LIVE (vraie tx, vérification conforme puis non conforme), corrections visuelles |
+| F5 — `chore/front-live` | **Fait en SIMULATION, LIVE partiel** | Front testé dans Chrome contre le vrai back en SIMULATION (toutes les pages, intégrité, tamper, écran client). Back connecté en LIVE (testnet-10) ; **vraie transaction non testée : wallet à 0 KAS** (503 « Insufficient funds » correctement affiché). À refaire dès que l'adresse est alimentée |
 | F6 — `feat/front-bonus` | **Fait** (PR `feat/front-bonus`) | Audit d'un dossier (`/audit/:dossier`), modifier un budget (`PUT /budget/:equipe`), clic sur un modèle → pré-remplit le formulaire, impression de facture (`@media print`) |
+| F7 — `feat/front-client` | **Fait** (PR #16) | Intégrité des reçus et de la facture (« Vérifier »), démo « Modifier le log », pièces jointes hachées dans le navigateur, écran client `/client/:nom`, vérification de document (`GET /documents` : dépend de B6, mergée) ; nettoyage du front (code et CSS inutilisés) |
 | F6b — `feat/front-cadrage` | **Fait** (PR `feat/front-cadrage`) | Vocabulaire du cadrage (projet / dossier, agent / collaborateur, « reçu »), badge « estimé » sur les coûts calculés par le back, carte « ce que le reçu prouve / ne prouve pas », enveloppes présentées comme covenant simulé (V2). Pas de fonctionnalité « roadmap » |
 
 ### D1 — `docs/demo` : à la fin (fait : `demo/scenario.md`, `scripts/demo.sh`, `npm run demo`)

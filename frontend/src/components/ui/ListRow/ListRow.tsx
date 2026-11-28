@@ -1,7 +1,7 @@
 import { memo, type ReactNode } from 'react';
 import s from './ListRow.module.css';
 
-export const Avatar = memo(function Avatar({ initial }: { initial: string }) {
+const Avatar = memo(function Avatar({ initial }: { initial: string }) {
   return <span className={s.avatar} aria-hidden="true">{initial}</span>;
 });
 
