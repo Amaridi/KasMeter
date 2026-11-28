@@ -9,6 +9,7 @@ import { ErrorNotice, PageLoader } from '@/components/ui/Feedback/Feedback';
 import { Input, Select, Textarea } from '@/components/ui/Field/Field';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { TxLink } from '@/components/kaspa/TxLink';
+import { CostCell } from '@/components/kaspa/CostCell';
 import { useAsync } from '@/hooks/useAsync';
 import { useTick } from '@/hooks/useTick';
 import { useSession } from '@/app/session';
@@ -64,11 +65,11 @@ const TeamCard = memo(function TeamCard({ t, onSaved }: { t: TeamStats; onSaved:
 
 const COLUMNS: readonly Column<Trace>[] = [
   { key: 'date', header: 'Date', nowrap: true, render: (t) => <span className={s.muted}>{formatDate(t.timestamp)}</span> },
-  { key: 'collab', header: 'Collaborateur', render: (t) => <strong>{t.collaborateur}</strong> },
-  { key: 'dossier', header: 'Dossier', render: (t) => t.dossier },
+  { key: 'collab', header: 'Agent / collaborateur', render: (t) => <strong>{t.collaborateur}</strong> },
+  { key: 'dossier', header: 'Projet / dossier', render: (t) => t.dossier },
   { key: 'modele', header: 'Modèle', render: (t) => t.modele },
-  { key: 'cout', header: 'Coût', align: 'right', render: (t) => formatCost(t.cout) },
-  { key: 'tx', header: 'Preuve Kaspa', render: (t) => <TxLink txHash={t.txHash} explorerUrl={t.explorerUrl} statut={t.statut} /> },
+  { key: 'cout', header: 'Coût', align: 'right', render: (t) => <CostCell cout={t.cout} estime={t.coutEstimeAuto} /> },
+  { key: 'tx', header: 'Reçu Kaspa', render: (t) => <TxLink txHash={t.txHash} explorerUrl={t.explorerUrl} statut={t.statut} /> },
 ];
 const rowKey = (t: Trace) => t.txHash + t.timestamp;
 
@@ -85,7 +86,7 @@ function TraceForm({ models, initialModel, onDone }: { models: string[]; initial
   const [cout, setCout] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [last, setLast] = useState<AiCallResult | null>(null);
+  const [last, setLast] = useState<(AiCallResult & { estime: boolean }) | null>(null);
   const set = (k: keyof AiCallInput) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const submit = async (e: FormEvent) => {
@@ -93,7 +94,7 @@ function TraceForm({ models, initialModel, onDone }: { models: string[]; initial
     setBusy(true); setError(null);
     try {
       const r = await api.traceCall({ ...form, ...(cout === '' ? {} : { coutEstime: Number(cout) }) });
-      setLast(r); onDone(r, form.prompt);
+      setLast({ ...r, estime: cout === '' }); onDone(r, form.prompt);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally { setBusy(false); }
@@ -104,10 +105,10 @@ function TraceForm({ models, initialModel, onDone }: { models: string[]; initial
     <Card as="form" className={s.form} onSubmit={submit}>
       <h2>Tracer un appel IA</h2>
       <div className={s.grid}>
-        <Input label="Collaborateur" required value={form.collaborateur} onChange={set('collaborateur')} />
-        <Input label="Équipe" required value={form.equipe} onChange={set('equipe')} />
+        <Input label="Agent ou collaborateur" required value={form.collaborateur} onChange={set('collaborateur')} />
+        <Input label="Équipe (service)" required value={form.equipe} onChange={set('equipe')} />
         <Input label="Client" required value={form.client} onChange={set('client')} />
-        <Input label="Dossier" required value={form.dossier} onChange={set('dossier')} />
+        <Input label="Projet / dossier" required value={form.dossier} onChange={set('dossier')} />
         {models.length
           ? <Select label="Modèle" options={models} value={form.modele} onChange={set('modele')} />
           : <Input label="Modèle" required value={form.modele} onChange={set('modele')} />}
@@ -118,7 +119,7 @@ function TraceForm({ models, initialModel, onDone }: { models: string[]; initial
         <Button type="submit" disabled={busy}>{busy ? 'Envoi de la transaction…' : 'Tracer sur Kaspa'}</Button>
         {last && !error && (
           <span className={s.ok}>
-            Tracé : <TxLink txHash={last.txHash} explorerUrl={last.explorerUrl} statut={last.statut} /> · empreinte <code>{shortHash(last.empreinte)}</code> · {formatCost(last.cout)}
+            Tracé : <TxLink txHash={last.txHash} explorerUrl={last.explorerUrl} statut={last.statut} /> · empreinte <code>{shortHash(last.empreinte)}</code> · <CostCell cout={last.cout} estime={last.estime} />
           </span>
         )}
       </div>
@@ -142,7 +143,7 @@ export default function AccueilPage() {
 
   return (
     <>
-      <PageHeader title={`Bonjour ${session?.email.split('@')[0] ?? ''}`} subtitle="Chaque appel IA est prouvé par une transaction Kaspa" />
+      <PageHeader title={`Bonjour ${session?.email.split('@')[0] ?? ''}`} subtitle="Chaque appel IA a un reçu vérifiable, gravé sur Kaspa" />
       <section className={s.hero}>
         <div className={s.heroMain}>
           <span className={s.heroLabel}>Coût IA tracé</span>
@@ -151,12 +152,12 @@ export default function AccueilPage() {
         </div>
         <div className={s.heroSide}>
           <div className={s.heroRow}><span className={s.heroLabel}>Frais réseau Kaspa</span><strong>{formatKas(d.fraisReseauKas)}</strong></div>
-          <span className={s.heroSmall}>Le coût de la preuve est négligeable devant le coût de l'IA.</span>
+          <span className={s.heroSmall}>Coûts estimés d'après les prix OpenRouter ou saisis, pas la facture officielle du fournisseur.</span>
         </div>
       </section>
 
       <section className={s.block}>
-        <h2>Budgets par équipe <span className={s.muted}>· covenant simulé</span></h2>
+        <h2>Enveloppes par équipe <span className={s.muted}>· covenant simulé (V2 : enveloppe bloquée dans un contrat Kaspa)</span></h2>
         <div className={s.teams}>{d.equipes.map((t) => <TeamCard key={t.equipe} t={t} onSaved={reload} />)}</div>
       </section>
 
