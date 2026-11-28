@@ -10,10 +10,12 @@ export function ProofScope() {
         <div>
           <h3>Prouvé</h3>
           <ul>
-            <li>En mode LIVE, un reçu horodaté par appel écrit sur Kaspa : personne, pas même KasTrace, ne peut réécrire l'historique. En simulation, aucun reçu n'est écrit on-chain.</li>
+            <li>En mode LIVE, un reçu horodaté par appel, écrit sur Kaspa : personne, pas même KasTrace, ne peut réécrire l'historique.</li>
+            <li>Un log modifié après coup est détecté : la trace stockée ne correspond plus à son reçu.</li>
+            <li>Le client peut retrouver les reçus qui référencent l’empreinte de son document.</li>
             <li>Seules des empreintes SHA-256 sont publiées : le prompt n'est jamais on-chain.</li>
             <li>Un tiers recalcule l'empreinte d'un prompt et la compare à la chaîne.</li>
-            <li>Chaque ligne de facture renvoie à son reçu dans l'explorateur.</li>
+            <li>Les lignes enregistrées sur Kaspa renvoient à l’explorateur. Les traces simulées portent le badge « simulé ».</li>
           </ul>
         </div>
         <div>
@@ -26,7 +28,7 @@ export function ProofScope() {
           </ul>
         </div>
       </div>
-      <p className={s.road}>Roadmap : passerelle <code>base_url</code> avec tokens réels, empreinte des documents et des sources, tableau de bord client.</p>
+      <p className={s.road}>Roadmap : passerelle <code>base_url</code> avec tokens réels, empreinte de la réponse et des sources (LinkUp), regroupement Merkle.</p>
     </Card>
   );
 }

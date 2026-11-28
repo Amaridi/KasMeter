@@ -1,6 +1,6 @@
 .scope { display: flex; flex-direction: column; gap: 14px; }
 .scope h2 { font-size: 18px; font-weight: 600; }
 .scope h3 { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
-.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px 40px; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
 .scope ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 .road { font-size: 13px; color: var(--grey); }

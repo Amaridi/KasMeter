@@ -62,7 +62,7 @@ export interface InvoiceIntegrity {
   client: string; integre: boolean; nbLignes: number; nbAlterees: number;
   lignes: { txHash: string; integre: boolean; raison?: string }[];
 }
-/** GET /documents/:sha256 : « ce document a-t-il été envoyé à une IA ? ». */
+/** GET /documents/:sha256 : recherche des reçus associés à une empreinte. */
 export interface DocumentTrace {
   txHash: string; explorerUrl: string; timestamp: string; collaborateur: string;
   client: string; dossier: string; modele: string; statut: TraceStatut;
