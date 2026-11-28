@@ -20,6 +20,17 @@ export interface TraceRecord {
   feesKas: number;
   statut: 'ENREGISTRE' | 'SIMULE';
   timestamp: string;
+  documents?: { nom: string; sha256: string }[]; // empreintes des fichiers envoyés (B6)
+}
+
+/**
+ * Métadonnées hachées dans `m` (payload on-chain). Source UNIQUE : traceCall et la vérification d'intégrité (B5)
+ * doivent passer par elle, sinon les empreintes divergent. `documents` n'entre que s'il est présent.
+ */
+export function metaOf(r: Pick<TraceRecord, 'collaborateur' | 'equipe' | 'client' | 'dossier' | 'modele' | 'cout' | 'timestamp' | 'documents'>) {
+  const meta: Record<string, unknown> = { collaborateur: r.collaborateur, equipe: r.equipe, client: r.client, dossier: r.dossier, modele: r.modele, cout: r.cout, timestamp: r.timestamp };
+  if (r.documents?.length) meta.documents = r.documents.map((d) => d.sha256);
+  return meta;
 }
 
 @Injectable()
@@ -37,8 +48,10 @@ export class TraceService {
   }
 
   /** Payload on-chain : uniquement des empreintes, jamais de donnée en clair. */
-  buildPayload(empreinte: string, empreinteMeta: string) {
-    return Buffer.from(JSON.stringify({ app: 'kastrace', v: 1, p: empreinte, m: empreinteMeta }), 'utf8');
+  buildPayload(empreinte: string, empreinteMeta: string, documents?: { sha256: string }[]) {
+    const payload: Record<string, unknown> = { app: 'kastrace', v: 1, p: empreinte, m: empreinteMeta };
+    if (documents?.length) payload.d = documents.map((d) => d.sha256);
+    return Buffer.from(JSON.stringify(payload), 'utf8');
   }
 
   async traceCall(dto: AiCallDto): Promise<TraceRecord> {
@@ -53,11 +66,12 @@ export class TraceService {
 
     const timestamp = new Date().toISOString();
     const empreinte = this.computeHash(dto.prompt);
-    const meta = { collaborateur: dto.collaborateur, equipe: dto.equipe, client: dto.client, dossier: dto.dossier, modele: dto.modele, cout, timestamp };
-    const empreinteMeta = this.computeHash(JSON.stringify(meta));
+    const documents = dto.documents?.length ? dto.documents.map(({ nom, sha256 }) => ({ nom, sha256 })) : undefined;
+    const meta = { collaborateur: dto.collaborateur, equipe: dto.equipe, client: dto.client, dossier: dto.dossier, modele: dto.modele, cout: cout!, timestamp, ...(documents && { documents }) };
+    const empreinteMeta = this.computeHash(JSON.stringify(metaOf(meta)));
 
     const tx = await this.kaspa
-      .sendTraceTransaction(this.buildPayload(empreinte, empreinteMeta))
+      .sendTraceTransaction(this.buildPayload(empreinte, empreinteMeta, documents))
       .catch((e) => {
         throw new ServiceUnavailableException(`Transaction Kaspa refusée : ${e?.message ?? e}`);
       });
@@ -84,6 +98,17 @@ export class TraceService {
 
   byDossier(dossier: string) {
     return this.records.filter((r) => r.dossier === dossier);
+  }
+
+  /** « Ce document a-t-il été envoyé à une IA ? » : traces dont une pièce jointe a cette empreinte. */
+  byDocument(sha256: string) {
+    const h = sha256.toLowerCase();
+    const traces = this.records
+      .filter((r) => r.documents?.some((d) => d.sha256 === h))
+      .map(({ txHash, explorerUrl, timestamp, collaborateur, client, dossier, modele, statut }) => ({
+        txHash, explorerUrl, timestamp, collaborateur, client, dossier, modele, statut,
+      }));
+    return { sha256: h, trouve: traces.length > 0, traces };
   }
 
   invoice(client: string) {
@@ -138,5 +163,16 @@ export class TraceService {
     }
     const valide = onChain?.app === 'kastrace' && onChain.p === empreinte;
     return { valide, empreinte, empreinteOnChain: onChain?.p ?? null, acceptee: tx.accepted, explorerUrl: this.kaspa.txUrl(txHash) };
+  }
+
+  find(txHash: string) {
+    return this.records.find((r) => r.txHash === txHash);
+  }
+
+  /** Démo B5 : modifie le coût stocké, sans toucher à empreinteMeta ni à la blockchain. */
+  tamper(txHash: string, cout: number) {
+    const r = this.find(txHash);
+    if (r) r.cout = cout;
+    return r;
   }
 }

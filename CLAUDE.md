@@ -3,7 +3,11 @@
 Projet du hackathon EPITA × esiea × Kaspa (28/11/2026, soumission Devpost avant 16h00).
 KasTrace transforme chaque appel IA d'un cabinet en transaction Kaspa dont le payload contient l'empreinte SHA-256 du prompt.
 
-**Avant toute tâche, lire `docs/plan.md`** : workflow, versions, contrat d'API, découpage en PR. C'est la référence ; en cas de doute, il fait foi.
+**Avant toute tâche, si ce n'est pas déjà fait dans la conversation, lire :**
+1. `docs/cadrage.md` : le cadrage produit (problème, fonctionnalités, use cases, démo, limites) ;
+2. `docs/plan.md` : section 0 (écarts entre le cadrage et le code, priorités), puis workflow, versions, contrat d'API, découpage en PR.
+
+`docs/plan.md` est la référence technique ; en cas de doute, il fait foi. Ne pas implémenter une fonctionnalité du cadrage marquée « roadmap » sans que l'équipe l'ait décidé.
 
 ## Où est quoi
 
@@ -11,7 +15,7 @@ KasTrace transforme chaque appel IA d'un cabinet en transaction Kaspa dont le pa
 |---|---|---|
 | `/` (racine) : `src/`, `scripts/`, `vendor/kaspa/` | **Back** : API NestJS, intégration Kaspa | Node 24, NestJS 11, TypeScript 5.9, SDK rusty-kaspa WASM 2.1.0 |
 | `frontend/` | **Front** : dashboard | React 19, Vite 8, TypeScript 5.9, CSS Modules (voir `frontend/CLAUDE.md`) |
-| `docs/` | `plan.md` (plan + contrat), `architecture.md` | — |
+| `docs/` | `cadrage.md` (cadrage produit), `plan.md` (écarts, plan, contrat), `architecture.md` | — |
 
 Le front existe : c'est `frontend/`. Ne pas en recréer un ailleurs (pas de `public/`, pas de second projet).
 
